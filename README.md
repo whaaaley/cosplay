@@ -16,7 +16,7 @@ Whatever answers a hook can be replaced. The glue for each tool is in [wardrobe]
 
 It does for front ends what [roleplay](https://github.com/whaaaley/roleplay) does for back ends, and works with it.
 
-**It is early.** This is a new start. The words of the language are there, a command that checks programs, and an engine that runs the to-do app. In wardrobe, Vue and React draw it in a browser. Versions up to v0.8.0 were a compiler, and nobody works on them any more.
+**It is early.** This is a new start. The words of the language are there, a command that checks programs, and an engine that runs the to-do app. In wardrobe, Vue, React and Svelte draw it in a browser. Versions up to v0.8.0 were a compiler, and nobody works on them any more.
 
 ## Background
 
