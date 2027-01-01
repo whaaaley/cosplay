@@ -8,17 +8,20 @@
 
 **Dress the part.**
 
-Cosplay is a small language for front ends, with hooks. A program says what people see and do. An engine runs it, and asks tools through its hooks for everything else.
+**An app should outlive the tools it runs on.** Cosplay exists to keep the two apart: the logic of your program on one side, and the frameworks, components and libraries that carry it out on the other. What your app does is written once. What it runs on can come and go.
 
-It pairs with [roleplay](https://github.com/whaaaley/roleplay), a language for back ends, and works the same way. It writes no code for any framework. The glue to frameworks and components is in [wardrobe](https://github.com/whaaaley/wardrobe), so those tools can go on changing and only the glue follows.
+Cosplay is a small language for front ends. A program says what people see and do, and names no framework in any screen. An engine runs it, and asks for everything else through a few hooks: draw this, load that, send this, go there.
+
+Whatever answers a hook can be replaced. The glue for each tool is in [wardrobe](https://github.com/whaaaley/wardrobe), so when a tool changes, only its glue follows and your program stays as it is.
+
+It does for front ends what [roleplay](https://github.com/whaaaley/roleplay) does for back ends, and works with it.
 
 **Nothing runs yet.** This is a new start. So far the words of the language are there, and a command that checks programs for mistakes. The engine comes next. Versions up to v0.8.0 were a compiler, and nobody works on them any more.
 
 ## Background
 
 Most of a page's code connects one thing to the next: loading, errors, forms and dialogs.
-That code is tied to one framework and one component library, so changing either means writing the app again.
-Cosplay keeps the app in one place and the tools in another.
+None of that is about Vue or React, yet it is written in their terms, so changing the framework means writing the app again.
 
 - [The language](docs/language.md), with an example
 - [The contract](docs/contract.md): what a back end says about itself
