@@ -76,6 +76,7 @@ scripts/check cov   # how much the tests reach
 
 - A word of the language is added to `src/words` and to `docs/dictionary.md` in the same commit. A test compares them.
 - A new module gets the folder name roleplay has for it, where there is one.
+- [docs/ignored-errors.md](docs/ignored-errors.md) says why each error we pass over is safe.
 
 ## Contributing
 
