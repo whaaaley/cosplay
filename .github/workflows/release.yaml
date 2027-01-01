@@ -41,6 +41,14 @@ jobs:
         with:
           go-version-file: go.mod
 
+      # Go may still hand out the versions of the compiler, which end at v0.8.0, so counting goes on from there.
+      - name: Go on from the earlier versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v0.8.1 || gh release create v0.8.1 --target "$(git rev-list --max-parents=0 HEAD)" --title v0.8.1 --notes "A new start: cosplay is a language with hooks, and no compiler."
+          git fetch --tags
+
       - name: Create release
         id: create
         env:
