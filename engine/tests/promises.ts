@@ -112,6 +112,12 @@ export const draws: Record<string, (stage: Stage) => Promise<void>> = {
     stage.draw(form('Milk', null, true), (event) => void told.push(event))
     await settled()
     await stage.press('Add')
+    const rests = JSON.parse(JSON.stringify(full), (key, value: unknown) => key === 'isBusy' || value) as Screen
+    stage.draw(rests, (event) => void told.push(event))
+    await settled()
+    assert.deepEqual(stage.seen(), words(rests))
+    for (const label of ['New to-do', 'Show more', 'Delete', 'Try again']) await stage.press(label)
+    await stage.turn('Done')
     assert.deepEqual(told, [])
   },
 }

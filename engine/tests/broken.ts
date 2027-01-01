@@ -25,7 +25,7 @@ const stage = (change: (draw: Draw) => Draw = (draw) => draw, press: (tell: (eve
     draw: change((screen, tell) => { shown = screen; say = tell }),
     seen: () => words(shown),
     press: (label) => { if (!find(label).isBusy) press(say, { kind: 'press', id: find(label).id }) },
-    turn: (label) => press(say, { kind: 'turn', id: find(label).id, isOn: false }),
+    turn: (label) => { if (!find(label).isBusy) press(say, { kind: 'turn', id: find(label).id, isOn: false }) },
     type: (label, text) => press(say, { kind: 'type', id: shown.window!.fields.find((one) => one.label === label)!.id, text }),
     leave: () => press(say, { kind: 'close', id: shown.window!.id }),
   }
@@ -56,6 +56,7 @@ const faults = {
     'tells twice': [() => stage(undefined, (tell, event) => { tell(event); tell(event) }), 'it tells each thing once, with the id that stands at it'],
     'keeps the first way to tell': [() => { let first: ((event: Event) => void) | undefined; return stage((draw) => (screen, tell) => draw(screen, first ??= tell)) }, 'it tells with the newest way to tell'],
     'tells by itself': [() => stage((draw) => (screen, tell) => { draw(screen, tell); tell({ kind: 'press', id: '1/0' }) }), 'it tells nothing without somebody'],
+    'lets a busy switch be turned': [() => { const made = stage(); let say: (event: Event) => void; return { ...made, draw: (screen: Screen, tell: (event: Event) => void) => { say = tell; made.draw(screen, tell) }, turn: () => { say({ kind: 'turn', id: '1/1/a/0', isOn: false }) } } }, 'what is busy can’t be pressed'],
     'lets a busy button be pressed': [() => { const made = stage(); return { ...made, draw: (screen: Screen, tell: (event: Event) => void) => made.draw({ ...screen, window: screen.window && { ...screen.window, button: { ...screen.window.button, isBusy: false } } }, tell) } }, 'what is busy can’t be pressed'],
   },
   sends: {
