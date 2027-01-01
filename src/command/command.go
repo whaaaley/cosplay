@@ -113,5 +113,5 @@ func say(to io.Writer, text string, parts ...any) {
 	if len(parts) > 0 {
 		text = fmt.Sprintf(text, parts...)
 	}
-	_, _ = io.WriteString(to, text) // when even this fails, nobody is left to tell
+	_, _ = io.WriteString(to, text)
 }

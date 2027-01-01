@@ -32,7 +32,6 @@ func (n node) whole() (int64, size) {
 	if digits == "" {
 		return 0, fits
 	}
-	// A power beyond 32 bits becomes the largest one, which is as much too large or too small.
 	shift, _ := strconv.ParseInt(power, 10, 32)
 	zeros := shift - int64(len(after)) + int64(len(all)-len(digits))
 	if zeros < 0 {
