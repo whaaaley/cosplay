@@ -16,14 +16,6 @@ func there(names []string) string {
 	return "There are " + listed(names)
 }
 
-// do says that these do something, as in "shadcn does".
-func do(names []string) string {
-	if len(names) == 1 {
-		return names[0] + " does"
-	}
-	return listed(names) + " do"
-}
-
 func listed(names []string) string {
 	last := len(names) - 1
 	return strings.Join(names[:last], ", ") + " and " + names[last]

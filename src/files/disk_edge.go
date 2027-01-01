@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/whaaaley/cosplay/src/packed"
 )
 
 // programsIn gives the names of the programs' files in a folder, by the alphabet.
@@ -51,4 +53,23 @@ func markdownIn(folder string) map[string]string {
 		}
 	}
 	return texts
+}
+
+// Write puts a built program into the file called name, which may hold an earlier one and nothing else.
+func Write(path, name string, bytes []byte) error {
+	if !strings.HasSuffix(name, ".program") {
+		return fmt.Errorf("%s doesn't end in .program, so nothing was written", name)
+	}
+	before, err := os.ReadFile(path)
+	isThere := !os.IsNotExist(err)
+	if err != nil && isThere {
+		return fmt.Errorf("read %s: %w", name, err)
+	}
+	if isThere && !packed.IsBuilt(before) {
+		return fmt.Errorf("%s is there already and is no built program, so nothing was written", name)
+	}
+	if err := os.WriteFile(path, bytes, 0o644); err != nil {
+		return fmt.Errorf("write %s: %w", name, err)
+	}
+	return nil
 }

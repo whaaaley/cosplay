@@ -257,12 +257,14 @@ func (r *reading) pieces(line *tree.Line, block string) []Piece {
 	for _, one := range line.Block {
 		if len(one.Tokens) > 1 && one.Tokens[0].Kind == tree.Name && one.Tokens[1].Is("(") && one.Tokens[0].Text != "if" {
 			c := &cursor{reading: r, line: one}
-			pieces = append(pieces, Piece{Use: c.open("a form or a part")})
+			pieces = append(pieces, Piece{Place: one.Tokens[0].Place, Use: c.open("a form or a part")})
 			c.leaf()
 			continue
 		}
 		if c, ok := r.begin(one, block); ok {
-			pieces = append(pieces, r.piece(c, one, block))
+			piece := r.piece(c, one, block)
+			piece.Place = one.Tokens[0].Place
+			pieces = append(pieces, piece)
 		}
 	}
 	return pieces

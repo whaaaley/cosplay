@@ -143,7 +143,7 @@ func TestNamesEveryMistakeAtOnce(t *testing.T) {
 	_, problems, status := run(program(t, map[string]string{"todos.cosplay": text, "app.cosplay": app}), "check")
 	lines := strings.Split(problems, "\n")
 	for _, want := range []string{
-		"app.cosplay:1:1: framework has no tool, as in use vue for framework",
+		"app.cosplay:1:1: framework has no tool. It gets one with use <tool> for framework",
 		"todos.cosplay:16:14: a row of listTodos has no field wobble",
 		"todos.cosplay:22:20: addTodo also needs title: text(1 to 200)",
 		"3 problems in 2 files",
@@ -159,7 +159,6 @@ func TestNamesEveryMistakeAtOnce(t *testing.T) {
 
 func TestToolsAreNamedInTheAppFile(t *testing.T) {
 	for _, try := range []struct{ name, old, with, want string }{
-		{"an unknown tool", `use vue for`, `use wobble for`, `there is no tool wobble for framework. There are vue, react and svelte`},
 		{"an unknown job", `for framework`, `for wobble`, `wobble is no job`},
 		{"a job twice", "use vue for framework\n", "use vue for framework\nuse vue for framework\n", `framework has a tool already`},
 	} {
@@ -170,8 +169,13 @@ func TestToolsAreNamedInTheAppFile(t *testing.T) {
 			}
 		})
 	}
+	// Which tools there are is for the glue to know, so a new one needs no change here.
+	folder := program(t, map[string]string{"app.cosplay": swapped(t, "app.cosplay", "use vue for", "use wobble for")})
+	if _, problems, status := run(folder, "check"); status != 0 {
+		t.Errorf("a tool of any name: got %d and %s", status, problems)
+	}
 	_, problems, status := run(program(t, map[string]string{"app.cosplay": ""}), "check")
-	if !strings.HasPrefix(problems, "app.cosplay:1:1: framework has no tool, as in use vue for framework\n") || status != 1 {
+	if !strings.HasPrefix(problems, "app.cosplay:1:1: framework has no tool. It gets one with use <tool> for framework\n") || status != 1 {
 		t.Errorf("without app.cosplay: got %d and %s", status, problems)
 	}
 }

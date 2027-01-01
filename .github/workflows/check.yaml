@@ -91,6 +91,26 @@ jobs:
         with:
           go-version-file: go.mod
 
+      # The engine is the same file on every system, so only Linux builds and tries it.
+      - name: Set up Node
+        if: ${{ runner.os == 'Linux' }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - name: Set up wasm-tools
+        if: ${{ runner.os == 'Linux' }}
+        env:
+          VERSION: 1.264.0
+          SHA256: cd8f0476b2cf39b5ea938b1617cfd26b288323049ba623db111b49da718fd4a1
+        run: |
+          archive="$RUNNER_TEMP/wasm-tools.tar.gz"
+          curl --fail --silent --show-error --location --output "$archive" "https://github.com/bytecodealliance/wasm-tools/releases/download/v$VERSION/wasm-tools-$VERSION-x86_64-linux.tar.gz"
+          echo "$SHA256  $archive" | sha256sum --check
+          mkdir "$RUNNER_TEMP/wasm-tools"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/wasm-tools" --strip-components=1
+          echo "WASM_TOOLS=$RUNNER_TEMP/wasm-tools/wasm-tools" >> "$GITHUB_ENV"
+
       - name: Vet
         run: go vet ./...
 

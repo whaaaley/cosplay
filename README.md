@@ -16,7 +16,7 @@ Whatever answers a hook can be replaced. The glue for each tool is in [wardrobe]
 
 It does for front ends what [roleplay](https://github.com/whaaaley/roleplay) does for back ends, and works with it.
 
-**Nothing runs yet.** This is a new start. So far the words of the language are there, and a command that checks programs for mistakes. The engine comes next. Versions up to v0.8.0 were a compiler, and nobody works on them any more.
+**It is early.** This is a new start. The words of the language are there, a command that checks programs, and an engine that runs the to-do app in tests. Nothing draws it in a browser yet. That comes next, in wardrobe. Versions up to v0.8.0 were a compiler, and nobody works on them any more.
 
 ## Background
 
@@ -27,7 +27,9 @@ None of that is about Vue or React, yet it is written in their terms, so changin
 - [The contract](docs/contract.md): what a back end says about itself
 - [Dictionary](docs/dictionary.md): every word
 - [The layer](docs/layer.md): which tools can be swapped
-- [The command](docs/command.md): how a program is checked
+- [The command](docs/command.md): how a program is checked and built
+- [The hooks](docs/hooks.md): what the engine asks of a tool, for whoever writes glue
+- [The file](docs/file.md): what the engine reads
 - [Structure](docs/structure.md): the modules, as in roleplay
 
 ## Install
@@ -52,9 +54,11 @@ build/cosplay check docs/examples/todo
 
 ```
 docs/      the language, and the examples
+engine/    what runs a program, and the hooks it asks through
 grammars/  the colors of the language, for editors and timbre
 scripts/   the checks
 src/       the reader and the checker, one module in each folder
+testdata/  programs that only the tests need
 main.go    the command
 ```
 
@@ -62,9 +66,11 @@ main.go    the command
 
 ```sh
 scripts/check lint  # the rules and the file names
-scripts/check test  # the tests
+scripts/check test  # the tests, and the engine on Linux
 scripts/check cov   # how much the tests reach
 ```
+
+`scripts/engine` tries the engine alone. It needs Node and [wasm-tools](https://github.com/bytecodealliance/wasm-tools). `scripts/tries` breaks the code on purpose in many ways, and looks whether a test notices each.
 
 ## Code style
 

@@ -22,6 +22,8 @@ test() {
   go test ./...
   # Linux alone keeps the marks a process started with; on Windows this script would find itself.
   [ "$(uname)" = Linux ] || return 0
+  # The engine is the same file on every system, so it is checked on one.
+  scripts/engine
   local left tries
   for tries in 1 2 3 4 5 6; do
     left=$(env -u test_run grep -lsz "^test_run=$test_run\$" /proc/[0-9]*/environ || true)

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Breaks the engine on purpose in many ways, and looks whether a test notices each. scripts/engine builds what it starts from.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+scripts/engine
+WASM_TOOLS=$(realpath "${WASM_TOOLS:-$(command -v wasm-tools || echo ../watertight/.tools/bin/wasm-tools)}")
+export WASM_TOOLS
+node --no-warnings engine/tests/tries.ts

@@ -1,0 +1,36 @@
+// What no example needs yet and the engine can do: a button that leads somewhere, one that sends by itself, and a form that goes on. Two lists stand on one screen, which has a sentence of its own.
+
+from todos take { listTodos, listFinished, addTodo, addMilk }
+
+screen todos(inside: TodoList.id)
+  at: "/lists/{inside}"
+  heading: "To-dos"
+
+  const todos = load listTodos(inside)
+  const finished = load listFinished(inside)
+
+  on SignedOut "Sign in to see your to-dos."
+
+  main
+    button "New to-do" open writeTodo(inside)
+    button "Another" go done(inside)
+    button "Add milk" act addMilk(inside)
+    items todo of todos
+      column title "To-do"
+      column note "Note"
+    items one of finished
+      empty: "Nothing is finished."
+      column title "Finished"
+
+screen done(inside: TodoList.id)
+  at: "/done/{inside}"
+  heading: "Done"
+
+  main
+    button "Back" go todos(inside)
+
+form writeTodo(inside: TodoList.id)
+  heading: "New to-do"
+  field title "To-do"
+  field note "Note"
+  button "Add" act addTodo(inside, title, note) then go done(inside)

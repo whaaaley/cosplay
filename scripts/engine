@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Builds the engine and the programs it is tried on, and runs them with tools in memory.
+# wasm-tools comes from WASM_TOOLS, from the path, or from the watertight project next door.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tools=${WASM_TOOLS:-$(command -v wasm-tools || echo ../watertight/.tools/bin/wasm-tools)}
+[ -x "$tools" ] || { echo "wasm-tools was not found. WASM_TOOLS can name it"; exit 1; }
+
+mkdir -p engine/build
+"$tools" parse engine/engine.wat -o engine/build/engine.wasm
+"$tools" validate engine/build/engine.wasm
+# It can reach nothing and keeps nothing: no import, no global, and no instruction that writes to its memory.
+if "$tools" print engine/build/engine.wasm | grep -nE '\((import|global|table|data|elem|start)|\.store|memory\.(grow|fill|copy|init)'; then
+  echo "the engine can do more than decide"
+  exit 1
+fi
+go run . build docs/examples/todo engine/build/todo.program
+go run . build testdata/engine/forms engine/build/forms.program
+node --test --no-warnings --test-reporter=dot engine/tests/run.ts engine/tests/broken.ts

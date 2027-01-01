@@ -179,8 +179,9 @@ const (
 	FromList                 // rows that were loaded
 )
 
-// Piece is something on a screen. One of its fields is set.
+// Piece is something on a screen. One of its fields is set, besides its place.
 type Piece struct {
+	Place     tree.Place
 	Button    *Button
 	Items     *Items
 	Section   *Section

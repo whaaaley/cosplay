@@ -1,4 +1,4 @@
-// Package files reads programs from folders, and puts written code into one.
+// Package files reads programs from folders, and writes what is made of them.
 package files
 
 import (
@@ -79,6 +79,12 @@ func (r *Result) Check(folder string) error {
 	return nil
 }
 
+// Told gives a mistake with the name of its file.
+func Told(one tree.Mistake) string {
+	one.File += ending
+	return one.String()
+}
+
 func (r *Result) add(mistakes []tree.Mistake) {
 	file := ""
 	for _, one := range mistakes {
@@ -86,8 +92,7 @@ func (r *Result) add(mistakes []tree.Mistake) {
 			file = one.File
 			r.Mistaken++
 		}
-		one.File += ending
-		r.Mistakes = append(r.Mistakes, one.String())
+		r.Mistakes = append(r.Mistakes, Told(one))
 	}
 }
 

@@ -2,7 +2,7 @@
 
 Cosplay describes what people see and do. Roleplay, or another back end with a contract, decides who may do what and what happens.
 
-[`cosplay check`](command.md) knows every word. Nothing runs a program yet: the engine that will is being built.
+[`cosplay check`](command.md) knows every word. [The engine](hooks.md) runs those the to-do app needs so far.
 
 ## An example
 
@@ -113,7 +113,7 @@ Besides the words of the [dictionary](dictionary.md), three kinds of names can s
 - a field counts only when every file of the folder has it. If one lacks it, that file is named as the mistake
 - `articles.name` is the type of such a name
 
-**Names it looks up in the layer:** a tool and its job behind `use`, a component behind `as`, and a frame behind `layout:`.
+**Names it looks up in the layer:** a job behind `use`, a component behind `as`, and a frame behind `layout:`.
 
 ## How each word is written
 

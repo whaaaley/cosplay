@@ -1,0 +1,6 @@
+// The tools. The engine never hears of them.
+
+use react for framework
+use shadcn for components
+use tanstack for load, act
+use trpc for calls

@@ -160,7 +160,7 @@ func TestEachRuleHasItsMistake(t *testing.T) {
 		{"an address of two screens", "sharing/shares", `"/shared/{id}"`, `"/P/{id}"`, `at: |"/P/`, "/P/{id} leads to publicPage already"},
 		{"an address of a screen and a ready one", "notes/notes", `at: "/"`, `at: "/sign-in"`, `at: |"/sign-in"`, "/sign-in leads to signIn already"},
 		{"a ready screen without an address", "notes/app", "  at: \"/sign-up\"\n", "", `|ready signUp`, "signUp needs at: and its address"},
-		{"a ready screen without a tool", "notes/app", "use betterAuth for ready\n", "", "|// What belongs", "ready has no tool, as in use betterAuth for ready"},
+		{"a ready screen without a tool", "notes/app", "use betterAuth for ready\n", "", "|// What belongs", "ready has no tool. It gets one with use <tool> for ready"},
 		{"app in another file", "notes/notes", "form writeNote()", "app Notes\n\nform writeNote()", "|app Notes", "app stands in app.cosplay alone"},
 		{"theme in another file", "notes/notes", "form writeNote()", "theme\n\nform writeNote()", "|theme", "theme stands in app.cosplay alone"},
 		{"ready in another file", "notes/notes", "form writeNote()", "ready signIn\n  at: \"/in\"\n\nform writeNote()", "|ready signIn", "ready stands in app.cosplay alone"},

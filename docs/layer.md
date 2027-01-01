@@ -11,7 +11,7 @@ use trpc for calls
 
 **To swap a tool, change its line.** The screens stay as they are. The glue for each tool is in [wardrobe](https://github.com/whaaaley/wardrobe).
 
-A component set has to exist for the framework. Our own, `viewport`, exists for Vue alone, so going from it to React changes two lines, the framework and the components. `cosplay check` names the sets that fit.
+A component set has to exist for the framework. Our own, `viewport`, exists for Vue alone, so going from it to React changes two lines, the framework and the components. Wardrobe names the sets that fit. `cosplay check` looks only whether each job has one tool, so a new tool needs no change in cosplay.
 
 Each job has to work with at least two tools from different projects, better three, and all of them pass the same tests.
 That is what shows whether a word describes the job or one tool.

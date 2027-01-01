@@ -111,9 +111,8 @@ func (c *checker) ready() {
 	}
 }
 
-// tools notes the tool for each job.
+// tools notes the tool for each job. Whether there is such a tool is for the glue to know.
 func (c *checker) tools(tools map[string]string) {
-	known := map[string]program.Name{}
 	for _, use := range c.file.Uses {
 		for _, name := range use.Jobs {
 			job, ok := layer.Find(name.Text)
@@ -122,24 +121,16 @@ func (c *checker) tools(tools map[string]string) {
 				continue
 			case !ok:
 				c.wrong(name.Place, "%s is no job", name.Text)
-				continue
 			case tools[job.Name] != "":
 				c.wrong(name.Place, "%s has a tool already", job.Name)
-				continue
-			case !slices.Contains(job.Tools(), use.Tool.Text):
-				c.wrong(use.Tool.Place, "there is no tool %s for %s. %s", use.Tool.Text, job.Name, there(job.Tools()))
 			default:
-				known[job.Name] = use.Tool
+				tools[job.Name] = use.Tool.Text
 			}
-			tools[job.Name] = use.Tool.Text
 		}
-	}
-	if set, framework := known["components"], known["framework"].Text; set.Text != "" && framework != "" && !layer.Exists(set.Text, framework) {
-		c.wrong(set.Place, "%s doesn't exist for %s, and %s", set.Text, framework, do(layer.SetsFor(framework)))
 	}
 	for _, job := range layer.Jobs() {
 		if tools[job.Name] == "" && (!job.IsForReady || len(c.file.Ready) > 0) {
-			c.wrong(c.file.Place, "%s has no tool, as in use %s for %s", job.Name, job.Tools()[0], job.Name)
+			c.wrong(c.file.Place, "%s has no tool. It gets one with use <tool> for %s", job.Name, job.Name)
 		}
 	}
 }

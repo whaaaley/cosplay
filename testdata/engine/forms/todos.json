@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "procedures": {
+    "listTodos": {
+      "asks": "load",
+      "input": [
+        {
+          "name": "inside",
+          "type": {
+            "id": "TodoList"
+          }
+        }
+      ],
+      "rows": {
+        "of": "Todo",
+        "limit": 100,
+        "fields": {
+          "id": {
+            "id": "Todo"
+          },
+          "title": {
+            "text": [
+              1,
+              200
+            ]
+          },
+          "finished": "boolean",
+          "note": {
+            "optional": {
+              "text": [
+                1,
+                300
+              ]
+            }
+          }
+        }
+      },
+      "answers": [
+        "SignedOut"
+      ],
+      "fails": "Failed to list the to-dos."
+    },
+    "listFinished": {
+      "asks": "load",
+      "input": [
+        {
+          "name": "inside",
+          "type": {
+            "id": "TodoList"
+          }
+        }
+      ],
+      "rows": {
+        "of": "Todo",
+        "limit": 100,
+        "fields": {
+          "id": {
+            "id": "Todo"
+          },
+          "title": {
+            "text": [
+              1,
+              200
+            ]
+          },
+          "finished": "boolean",
+          "note": {
+            "optional": {
+              "text": [
+                1,
+                300
+              ]
+            }
+          }
+        }
+      },
+      "answers": [
+        "SignedOut"
+      ],
+      "fails": "Failed to list what is finished."
+    },
+    "addTodo": {
+      "asks": "act",
+      "input": [
+        {
+          "name": "inside",
+          "type": {
+            "id": "TodoList"
+          }
+        },
+        {
+          "name": "title",
+          "type": {
+            "text": [
+              1,
+              200
+            ]
+          }
+        },
+        {
+          "name": "note",
+          "type": {
+            "optional": {
+              "text": [
+                1,
+                300
+              ]
+            }
+          }
+        }
+      ],
+      "gives": {
+        "id": {
+          "id": "Todo"
+        },
+        "title": {
+          "text": [
+            1,
+            200
+          ]
+        },
+        "finished": "boolean"
+      },
+      "answers": [
+        "Refused",
+        "SignedOut",
+        "AlreadyDone"
+      ],
+      "adds": [
+        "Todo"
+      ],
+      "fails": "Failed to add the to-do."
+    },
+    "addMilk": {
+      "asks": "act",
+      "input": [
+        {
+          "name": "inside",
+          "type": {
+            "id": "TodoList"
+          }
+        }
+      ],
+      "answers": [
+        "Refused",
+        "SignedOut",
+        "AlreadyDone"
+      ],
+      "adds": [
+        "Todo"
+      ],
+      "fails": "Failed to add milk."
+    }
+  }
+}
