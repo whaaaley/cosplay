@@ -14,7 +14,7 @@ What the to-do app needs: a screen with an address, a heading, any number of `lo
 
 A press in a row can't need a value that can be missing there, and a list without `empty` says "Nothing here."
 
-All else is refused with its place, such as `chats.cosplay:9:20: the engine doesn't know follow yet`. Nothing is left out without a word, but for the `use` lines: they are for [the glue](hooks.md#starting-an-app).
+All else is refused with its place, such as `chats.cos:9:20: the engine doesn't know follow yet`. Nothing is left out without a word, but for the `use` lines: they are for [the glue](hooks.md#starting-an-app).
 
 ## How it is laid out
 

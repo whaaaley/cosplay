@@ -55,14 +55,14 @@ func count(number int64) string {
 
 // Tools are for the glue, so another one leaves the file as it is.
 func TestTheFileNamesNoTool(t *testing.T) {
-	app := contents(t, example)["app.cosplay"]
+	app := contents(t, example)["app.cos"]
 	for _, pair := range [][2]string{{"vue", "react"}, {"viewport", "bootstrap"}, {"tanstack", "swr"}, {"trpc", "json"}} {
 		if strings.Count(app, "use "+pair[0]+" for") != 1 {
 			t.Fatalf("%s isn't used exactly once", pair[0])
 		}
 		app = strings.Replace(app, "use "+pair[0]+" for", "use "+pair[1]+" for", 1)
 	}
-	before, after := packed(t, example), packed(t, program(t, map[string]string{"app.cosplay": app}))
+	before, after := packed(t, example), packed(t, program(t, map[string]string{"app.cos": app}))
 	if !slices.Equal(before, after) {
 		t.Errorf("other tools made another file, of %d and not %d numbers", len(after), len(before))
 	}
@@ -70,7 +70,7 @@ func TestTheFileNamesNoTool(t *testing.T) {
 
 // Each word the engine doesn't know yet is named with its place, and nothing is written.
 func TestBuildNamesWhatTheEngineDoesNotKnow(t *testing.T) {
-	const todos = "todos.cosplay"
+	const todos = "todos.cos"
 	for _, try := range []struct{ old, with, mark, what string }{
 		{"  heading: \"To-dos\"\n", "  heading: \"To-dos\"\n  who: anyone\n", "who: |anyone", "who"},
 		{"  heading: \"To-dos\"\n", "  heading: \"To-dos\"\n  layout: plain\n", "layout: |plain", "layout"},
@@ -106,7 +106,7 @@ func TestBuildRefusesEachExampleItCannotRun(t *testing.T) {
 }
 
 func TestBuildWritesNothingWhenSomethingIsWrong(t *testing.T) {
-	folder := program(t, map[string]string{"todos.cosplay": swapped(t, "todos.cosplay", "addTodo(inside, title)", "addTodo(inside)")})
+	folder := program(t, map[string]string{"todos.cos": swapped(t, "todos.cos", "addTodo(inside, title)", "addTodo(inside)")})
 	_, checked, _ := run(folder, "check")
 	if out, problems, status := run(folder, "build", ".", "made.program"); out != "" || problems != checked || status != 1 {
 		t.Errorf("got %d, %q and %q", status, out, problems)
@@ -133,7 +133,7 @@ func TestBuildKeepsToTheSizeOfAFile(t *testing.T) {
 	spare := most - len(packed(t, example))
 	for _, try := range []struct{ more, status int }{{spare, 0}, {spare + 1, 1}} {
 		heading := "heading: \"To-dos" + strings.Repeat("!", try.more) + "\""
-		folder := program(t, map[string]string{"todos.cosplay": swapped(t, "todos.cosplay", "heading: \"To-dos\"", heading)})
+		folder := program(t, map[string]string{"todos.cos": swapped(t, "todos.cos", "heading: \"To-dos\"", heading)})
 		_, problems, status := run(folder, "build", ".", "made.program")
 		if status != try.status {
 			t.Fatalf("%d more: got %d and %q", try.more, status, problems)

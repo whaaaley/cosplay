@@ -17,7 +17,7 @@ import (
 )
 
 // ending is how the name of a file of a program ends.
-const ending = ".cosplay"
+const ending = ".cos"
 
 // Folders gives the folder of each program that the paths name, once. A file stands for the folder it is in.
 func Folders(from string, paths []string) ([]string, error) {

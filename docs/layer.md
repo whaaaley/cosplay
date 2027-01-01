@@ -1,6 +1,6 @@
 # The layer
 
-A program says what is on a screen. The layer says which tools put it there, one line for each job. These lines stand together in `app.cosplay`, one file of each program:
+A program says what is on a screen. The layer says which tools put it there, one line for each job. These lines stand together in `app.cos`, one file of each program:
 
 ```cosplay
 use vue for framework

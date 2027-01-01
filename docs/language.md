@@ -86,7 +86,7 @@ An answer without a line of its own shows what it says: `Refused` its reason, an
 
 ### One domain in each file
 
-As in roleplay, everything about one domain stands in one file, and the file has its name: `friends.cosplay` beside `friends` in the back end. A program is a folder of such files.
+As in roleplay, everything about one domain stands in one file, and the file has its name: `friends.cos` beside `friends` in the back end. A program is a folder of such files.
 
 - A file can `act` only with procedures of its own domain.
 - It can `load` from another one, such as the list of friends to invite, and `go` to a screen of another one. Both are taken by name: `from friends take { listFriends }`. So a screen can't have the name of a procedure of its domain.
@@ -121,7 +121,7 @@ Besides the words of the [dictionary](dictionary.md), three kinds of names can s
 
 ### The whole app
 
-These stand in `app.cosplay`, beside the [`use` lines](layer.md):
+These stand in `app.cos`, beside the [`use` lines](layer.md):
 
 ```cosplay
 from notes take { notes }
@@ -242,11 +242,11 @@ Each is a whole program with its contracts, and `cosplay check` finds nothing in
 
 | Program | Its files | What it shows |
 | --- | --- | --- |
-| Notes | [app](examples/notes/app.cosplay), [notes](examples/notes/notes.cosplay) | the menu, the look, signing in, and a sorted list |
-| To-do app | [todos](examples/todo/todos.cosplay) | a list, a switch, a form and a question before deleting |
-| Chat room | [chats](examples/chat/chats.cosplay), [friends](examples/chat/friends.cosplay) | messages that arrive by themselves |
-| Sharing bookmarks | [shares](examples/sharing/shares.cosplay), [links](examples/sharing/links.cosplay), [bookmarks](examples/sharing/bookmarks.cosplay) | choosing several people, and a page for visitors without an account |
-| Teams | [teams](examples/teams/teams.cosplay), [bookmarks](examples/teams/bookmarks.cosplay) | a role that is changed in place |
-| A public site | [home](examples/site/home.cosplay), [changelog](examples/site/changelog.cosplay), [guide](examples/site/guide.cosplay) | marketing, a changelog and documentation |
+| Notes | [app](examples/notes/app.cos), [notes](examples/notes/notes.cos) | the menu, the look, signing in, and a sorted list |
+| To-do app | [todos](examples/todo/todos.cos) | a list, a switch, a form and a question before deleting |
+| Chat room | [chats](examples/chat/chats.cos), [friends](examples/chat/friends.cos) | messages that arrive by themselves |
+| Sharing bookmarks | [shares](examples/sharing/shares.cos), [links](examples/sharing/links.cos), [bookmarks](examples/sharing/bookmarks.cos) | choosing several people, and a page for visitors without an account |
+| Teams | [teams](examples/teams/teams.cos), [bookmarks](examples/teams/bookmarks.cos) | a role that is changed in place |
+| A public site | [home](examples/site/home.cos), [changelog](examples/site/changelog.cos), [guide](examples/site/guide.cos) | marketing, a changelog and documentation |
 
 Teams needs two lists that roleplay's drafts don't have yet, `listTeams` and `listMembers`. What its contract says of them is a guess.

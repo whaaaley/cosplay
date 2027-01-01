@@ -116,13 +116,13 @@ func TestNamesEachMistakeWithItsPlace(t *testing.T) {
 		{"two with one name", "act deleteTodo(todo.id)", "act deleteTodo(todo.id)\n\nform writeTodo(inside: TodoList.id)\n  heading: \"Again\"\n  field title \"To-do\"\n  button \"Add\" act addTodo(inside, title)", `28:6: writeTodo is called so already in line 19`},
 		{"a form that asks nothing", "  button \"Add\" act addTodo(inside, title)\n", "", `19:1: writeTodo needs one button with act`},
 		{"an unknown domain", `from todos take`, `from wobble take`, `3:6: there is no wobble.json in this folder`},
-		{"use in a screen's file", "screen todos(", "use vue for framework\n\nscreen todos(", `5:1: use stands in app.cosplay alone`},
+		{"use in a screen's file", "screen todos(", "use vue for framework\n\nscreen todos(", `5:1: use stands in app.cos alone`},
 	} {
 		t.Run(try.name, func(t *testing.T) {
-			folder := program(t, map[string]string{"todos.cosplay": swapped(t, "todos.cosplay", try.old, try.with)})
+			folder := program(t, map[string]string{"todos.cos": swapped(t, "todos.cos", try.old, try.with)})
 			out, problems, status := run(folder, "check")
 			first, _, _ := strings.Cut(problems, "\n")
-			if want := "todos.cosplay:" + try.want; out != "" || first != want || status != 1 {
+			if want := "todos.cos:" + try.want; out != "" || first != want || status != 1 {
 				t.Errorf("got %q and %d from\n%s\nwant %s", out, status, problems, want)
 			}
 		})
@@ -130,22 +130,22 @@ func TestNamesEachMistakeWithItsPlace(t *testing.T) {
 }
 
 func TestOneMistakeIsNamedOnce(t *testing.T) {
-	folder := program(t, map[string]string{"todos.cosplay": swapped(t, "todos.cosplay", `deleteTodo(todo.id)`, `deleteTodo(todo.title)`)})
-	want := "todos.cosplay:26:34: deleteTodo needs Todo.id for id, and this is text(1 to 200)\n1 problem in 1 file\n"
+	folder := program(t, map[string]string{"todos.cos": swapped(t, "todos.cos", `deleteTodo(todo.id)`, `deleteTodo(todo.title)`)})
+	want := "todos.cos:26:34: deleteTodo needs Todo.id for id, and this is text(1 to 200)\n1 problem in 1 file\n"
 	if _, problems, _ := run(folder, "check"); problems != want {
 		t.Errorf("got %q", problems)
 	}
 }
 
 func TestNamesEveryMistakeAtOnce(t *testing.T) {
-	text := strings.Replace(swapped(t, "todos.cosplay", `column title`, `column wobble`), `addTodo(inside, title)`, `addTodo(inside)`, 1)
-	app := swapped(t, "app.cosplay", "use vue for framework\n", "")
-	_, problems, status := run(program(t, map[string]string{"todos.cosplay": text, "app.cosplay": app}), "check")
+	text := strings.Replace(swapped(t, "todos.cos", `column title`, `column wobble`), `addTodo(inside, title)`, `addTodo(inside)`, 1)
+	app := swapped(t, "app.cos", "use vue for framework\n", "")
+	_, problems, status := run(program(t, map[string]string{"todos.cos": text, "app.cos": app}), "check")
 	lines := strings.Split(problems, "\n")
 	for _, want := range []string{
-		"app.cosplay:1:1: framework has no tool. It gets one with use <tool> for framework",
-		"todos.cosplay:16:14: a row of listTodos has no field wobble",
-		"todos.cosplay:22:20: addTodo also needs title: text(1 to 200)",
+		"app.cos:1:1: framework has no tool. It gets one with use <tool> for framework",
+		"todos.cos:16:14: a row of listTodos has no field wobble",
+		"todos.cos:22:20: addTodo also needs title: text(1 to 200)",
 		"3 problems in 2 files",
 	} {
 		if !slices.Contains(lines, want) {
@@ -163,20 +163,20 @@ func TestToolsAreNamedInTheAppFile(t *testing.T) {
 		{"a job twice", "use vue for framework\n", "use vue for framework\nuse vue for framework\n", `framework has a tool already`},
 	} {
 		t.Run(try.name, func(t *testing.T) {
-			_, problems, status := run(program(t, map[string]string{"app.cosplay": swapped(t, "app.cosplay", try.old, try.with)}), "check")
+			_, problems, status := run(program(t, map[string]string{"app.cos": swapped(t, "app.cos", try.old, try.with)}), "check")
 			if !strings.Contains(problems, ": "+try.want+"\n") || status != 1 {
 				t.Errorf("got %d and %s", status, problems)
 			}
 		})
 	}
 	// Which tools there are is for the glue to know, so a new one needs no change here.
-	folder := program(t, map[string]string{"app.cosplay": swapped(t, "app.cosplay", "use vue for", "use wobble for")})
+	folder := program(t, map[string]string{"app.cos": swapped(t, "app.cos", "use vue for", "use wobble for")})
 	if _, problems, status := run(folder, "check"); status != 0 {
 		t.Errorf("a tool of any name: got %d and %s", status, problems)
 	}
-	_, problems, status := run(program(t, map[string]string{"app.cosplay": ""}), "check")
-	if !strings.HasPrefix(problems, "app.cosplay:1:1: framework has no tool. It gets one with use <tool> for framework\n") || status != 1 {
-		t.Errorf("without app.cosplay: got %d and %s", status, problems)
+	_, problems, status := run(program(t, map[string]string{"app.cos": ""}), "check")
+	if !strings.HasPrefix(problems, "app.cos:1:1: framework has no tool. It gets one with use <tool> for framework\n") || status != 1 {
+		t.Errorf("without app.cos: got %d and %s", status, problems)
 	}
 }
 
@@ -190,8 +190,8 @@ func TestAWrongContractIsNamedAndNothingElse(t *testing.T) {
 
 func TestAFileActsOnlyWithItsOwnDomain(t *testing.T) {
 	other := "from todos take { addTodo }\n\nform quick(inside: TodoList.id)\n  heading: \"Quick\"\n  field title \"To-do\"\n  button \"Add\" act addTodo(inside, title)\n"
-	_, problems, status := run(program(t, map[string]string{"notes.cosplay": other}), "check")
-	if want := "notes.cosplay:6:20: addTodo belongs to todos, so only todos.cosplay can ask it with act\n1 problem in 1 file\n"; problems != want || status != 1 {
+	_, problems, status := run(program(t, map[string]string{"notes.cos": other}), "check")
+	if want := "notes.cos:6:20: addTodo belongs to todos, so only todos.cos can ask it with act\n1 problem in 1 file\n"; problems != want || status != 1 {
 		t.Errorf("got %d and %q", status, problems)
 	}
 }
@@ -211,7 +211,7 @@ func TestAWrongCommandSaysHowItIsUsed(t *testing.T) {
 }
 
 func TestTakesAFolderOrAFile(t *testing.T) {
-	for _, name := range []string{"todo", "todo/todos.cosplay"} {
+	for _, name := range []string{"todo", "todo/todos.cos"} {
 		if out, problems, status := run("../../docs/examples", "check", name); out != "2 files, no problems\n" || status != 0 {
 			t.Errorf("%s: got %q, %q and %d", name, out, problems, status)
 		}
@@ -221,7 +221,7 @@ func TestTakesAFolderOrAFile(t *testing.T) {
 func TestTwoDomainsKeepTheirOwnProcedures(t *testing.T) {
 	work := "from work take { listTodos }\n\nscreen chores()\n  at: \"/work\"\n  heading: \"Work\"\n\n  const jobs = load listTodos()\n\n  main\n    items job of jobs\n      column name \"Job\"\n"
 	offers := `{"version": 1, "procedures": {"listTodos": {"asks": "load", "fails": "No.", "rows": {"of": "Job", "limit": 9, "fields": {"id": {"id": "Job"}, "name": {"text": [1, 50]}}}}}}`
-	folder := program(t, map[string]string{"work.cosplay": work, "work.json": offers})
+	folder := program(t, map[string]string{"work.cos": work, "work.json": offers})
 	if out, problems, status := run(folder, "check"); out != "3 files, no problems\n" || status != 0 {
 		t.Errorf("got %d, %q and %s", status, out, problems)
 	}
@@ -229,11 +229,11 @@ func TestTwoDomainsKeepTheirOwnProcedures(t *testing.T) {
 
 func TestAScreenOrFormCanHaveAnyName(t *testing.T) {
 	for _, name := range []string{"page", "button", "list", "switch1", "saying", "props", "opened", "questionDialog", "formDialog", "field1", "todosScreen", "string", "promise", "visit", "component", "params"} {
-		text := contents(t, example)["todos.cosplay"]
+		text := contents(t, example)["todos.cos"]
 		for old, with := range map[string]string{"screen todos(": "screen " + name + "(", "writeTodo(": name + "Too(", "dropTodo(": name + "Three("} {
 			text = strings.ReplaceAll(text, old, with)
 		}
-		if _, problems, status := run(program(t, map[string]string{"todos.cosplay": text}), "check"); status != 0 {
+		if _, problems, status := run(program(t, map[string]string{"todos.cos": text}), "check"); status != 0 {
 			t.Errorf("a screen called %s: got %d and %s", name, status, problems)
 		}
 	}
@@ -242,11 +242,11 @@ func TestAScreenOrFormCanHaveAnyName(t *testing.T) {
 func TestARowThatIsAskedAboutNeedsItsOwnId(t *testing.T) {
 	work := "from work take { listJobs, doJob }\n\nscreen chores()\n  at: \"/work\"\n  heading: \"Work\"\n\n  const jobs = load listJobs()\n\n  main\n    items job of jobs\n      column name \"Job\"\n      button \"Do\" act doJob(job.name)\n"
 	offers := `{"version": 1, "procedures": {"listJobs": {"asks": "load", "fails": "No.", "rows": {"of": "Job", "limit": 9, "fields": {KEY"name": {"text": [1, 50]}}}}, "doJob": {"asks": "act", "fails": "No.", "input": [{"name": "name", "type": {"text": [1, 50]}}]}}}`
-	_, problems, status := run(program(t, map[string]string{"work.cosplay": work, "work.json": strings.Replace(offers, "KEY", "", 1)}), "check")
-	if want := "work.cosplay:12:23: a row of listJobs has no id of its own, so what came of doJob couldn't be told apart\n"; !strings.HasPrefix(problems, want) || status != 1 {
+	_, problems, status := run(program(t, map[string]string{"work.cos": work, "work.json": strings.Replace(offers, "KEY", "", 1)}), "check")
+	if want := "work.cos:12:23: a row of listJobs has no id of its own, so what came of doJob couldn't be told apart\n"; !strings.HasPrefix(problems, want) || status != 1 {
 		t.Errorf("without an id: got %d and %q", status, problems)
 	}
-	withId := map[string]string{"work.cosplay": work, "work.json": strings.Replace(offers, "KEY", `"number": {"id": "Job"}, `, 1)}
+	withId := map[string]string{"work.cos": work, "work.json": strings.Replace(offers, "KEY", `"number": {"id": "Job"}, `, 1)}
 	if _, problems, status := run(program(t, withId), "check"); status != 0 {
 		t.Errorf("with an id: got %d and %s", status, problems)
 	}

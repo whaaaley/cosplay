@@ -47,7 +47,7 @@ func (c *checker) ask(ask *program.Ask, names scope, inQuestion bool) {
 		return
 	}
 	if ask.Way == "act" && procedure.Domain != c.file.Name {
-		c.wrong(ask.Name.Place, "%s belongs to %s, so only %s.cosplay can ask it with act", procedure.Name, procedure.Domain, procedure.Domain)
+		c.wrong(ask.Name.Place, "%s belongs to %s, so only %s.cos can ask it with act", procedure.Name, procedure.Domain, procedure.Domain)
 		return
 	}
 	if len(procedure.Removes) > 0 && !inQuestion {

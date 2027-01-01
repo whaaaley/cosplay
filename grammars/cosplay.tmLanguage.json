@@ -3,7 +3,7 @@
   "name": "cosplay",
   "scopeName": "source.cosplay",
   "fileTypes": [
-    "cosplay"
+    "cos"
   ],
   "patterns": [
     {

@@ -24,7 +24,7 @@ func missing(programs ...string) []string {
 }
 
 func TestEachWordStandsInAnExample(t *testing.T) {
-	files, err := filepath.Glob("../../docs/examples/*/*.cosplay")
+	files, err := filepath.Glob("../../docs/examples/*/*.cos")
 	if err != nil || len(files) < 18 {
 		t.Fatalf("%d files: %v", len(files), err)
 	}

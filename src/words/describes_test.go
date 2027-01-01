@@ -44,7 +44,7 @@ func TestOnlyWordsThatDescribeHaveAColon(t *testing.T) {
 }
 
 func TestExamplesPutColonsWhereTheyBelong(t *testing.T) {
-	files, err := filepath.Glob("../../docs/examples/*/*.cosplay")
+	files, err := filepath.Glob("../../docs/examples/*/*.cos")
 	if err != nil || len(files) == 0 {
 		t.Fatalf("no examples: %v", err)
 	}

@@ -16,12 +16,14 @@ Whatever answers a hook can be replaced. The glue for each tool is in [wardrobe]
 
 It does for front ends what [roleplay](https://github.com/whaaaley/roleplay) does for back ends, and works with it.
 
-**It is early.** This is a new start. The words of the language are there, a command that checks programs, and an engine that runs the to-do app in tests. Nothing draws it in a browser yet. That comes next, in wardrobe. Versions up to v0.8.0 were a compiler, and nobody works on them any more.
+**It is early.** This is a new start. The words of the language are there, a command that checks programs, and an engine that runs the to-do app. In wardrobe, Vue and React draw it in a browser. Versions up to v0.8.0 were a compiler, and nobody works on them any more.
 
 ## Background
 
 Most of a page's code connects one thing to the next: loading, errors, forms and dialogs.
 None of that is about Vue or React, yet it is written in their terms, so changing the framework means writing the app again.
+
+A field takes its limits from the back end, such as a text of 1 to 200 characters, so what doesn't fit is said before it is sent. In roleplay [limits are part of the type](https://github.com/whaaaley/roleplay/blob/main/docs/functions.md#limits-are-part-of-the-type).
 
 - [The language](docs/language.md), with an example
 - [The contract](docs/contract.md): what a back end says about itself
@@ -44,7 +46,7 @@ go build -o build/cosplay .
 
 ## Usage
 
-A program is a folder with its `.cosplay` files and the [contracts](docs/contract.md) of its back end. Check the to-do app:
+A program is a folder with its `.cos` files and the [contracts](docs/contract.md) of its back end. Check the to-do app:
 
 ```sh
 build/cosplay check docs/examples/todo

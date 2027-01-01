@@ -67,7 +67,7 @@ func TestEachRuleHasItsMistake(t *testing.T) {
 		{"a link with another value", "chat/chats", `go room(one.chat.id)`, `go room(one.chat.name)`, `room(|one.chat.name`, "room needs Chat.id for chat, and this is text(1 to 60)"},
 		{"a link with one value too many", "sharing/shares", `go publicLink(id)`, `go publicLink(id, id)`, `publicLink(id, |id)`, "publicLink takes 1 value, and this is one more"},
 		{"a link to a screen that isn't taken", "sharing/shares", "from bookmarks take { keep }\n", "", `go |keep(id)`, "there is no screen called keep"},
-		{"a screen that its domain lacks", "teams/teams", `take { bookmarks }`, `take { bookmarks, wobble }`, `, |wobble }`, "wobble is neither in bookmarks.json nor a screen of bookmarks.cosplay"},
+		{"a screen that its domain lacks", "teams/teams", `take { bookmarks }`, `take { bookmarks, wobble }`, `, |wobble }`, "wobble is neither in bookmarks.json nor a screen of bookmarks.cos"},
 		{"then to no screen", "teams/teams", `then go bookmarks()`, `then go wobble()`, `go |wobble()`, "there is no screen called wobble"},
 		{"then without go", "teams/teams", `then go bookmarks()`, `then open bookmarks()`, `then |open`, "go is missing here"},
 		{"then behind open", "teams/teams", `open dropTeam(team)`, `open dropTeam(team) then go bookmarks()`, `dropTeam(team) |then`, "nothing more can stand on this line"},
@@ -161,16 +161,16 @@ func TestEachRuleHasItsMistake(t *testing.T) {
 		{"an address of a screen and a ready one", "notes/notes", `at: "/"`, `at: "/sign-in"`, `at: |"/sign-in"`, "/sign-in leads to signIn already"},
 		{"a ready screen without an address", "notes/app", "  at: \"/sign-up\"\n", "", `|ready signUp`, "signUp needs at: and its address"},
 		{"a ready screen without a tool", "notes/app", "use betterAuth for ready\n", "", "|// What belongs", "ready has no tool. It gets one with use <tool> for ready"},
-		{"app in another file", "notes/notes", "form writeNote()", "app Notes\n\nform writeNote()", "|app Notes", "app stands in app.cosplay alone"},
-		{"theme in another file", "notes/notes", "form writeNote()", "theme\n\nform writeNote()", "|theme", "theme stands in app.cosplay alone"},
-		{"ready in another file", "notes/notes", "form writeNote()", "ready signIn\n  at: \"/in\"\n\nform writeNote()", "|ready signIn", "ready stands in app.cosplay alone"},
-		{"a part in app.cosplay", "notes/app", "theme\n", "part logo()\n\ntheme\n", "|part logo", "a part stands in the file of its domain"},
+		{"app in another file", "notes/notes", "form writeNote()", "app Notes\n\nform writeNote()", "|app Notes", "app stands in app.cos alone"},
+		{"theme in another file", "notes/notes", "form writeNote()", "theme\n\nform writeNote()", "|theme", "theme stands in app.cos alone"},
+		{"ready in another file", "notes/notes", "form writeNote()", "ready signIn\n  at: \"/in\"\n\nform writeNote()", "|ready signIn", "ready stands in app.cos alone"},
+		{"a part in app.cos", "notes/app", "theme\n", "part logo()\n\ntheme\n", "|part logo", "a part stands in the file of its domain"},
 	} {
 		t.Run(try.name, func(t *testing.T) {
 			example, file := filepath.Split(try.file)
 			folder := copied(t, example)
-			text := put(t, folder, file+".cosplay", try.old, try.with)
-			want := file + ".cosplay:" + placeOf(t, text, try.mark) + ": " + try.says + "\n1 problem in 1 file\n"
+			text := put(t, folder, file+".cos", try.old, try.with)
+			want := file + ".cos:" + placeOf(t, text, try.mark) + ": " + try.says + "\n1 problem in 1 file\n"
 			if out, problems, status := run(folder, "check"); out != "" || problems != want || status != 1 {
 				t.Errorf("got %q and %d from\n%swant\n%s", out, status, problems, want)
 			}
@@ -180,13 +180,13 @@ func TestEachRuleHasItsMistake(t *testing.T) {
 
 func TestTheFrameOfTheAppHoldsForEachScreen(t *testing.T) {
 	folder := copied(t, "chat")
-	put(t, folder, "app.cosplay", "use vue for framework", "app Chat\n  layout: site\n\nuse vue for framework")
-	text := put(t, folder, "chats.cosplay", "// The front half", "// The front half")
-	want := "chats.cosplay:" + placeOf(t, text, "|aside") + ": the frame site has no aside\n1 problem in 1 file\n"
+	put(t, folder, "app.cos", "use vue for framework", "app Chat\n  layout: site\n\nuse vue for framework")
+	text := put(t, folder, "chats.cos", "// The front half", "// The front half")
+	want := "chats.cos:" + placeOf(t, text, "|aside") + ": the frame site has no aside\n1 problem in 1 file\n"
 	if _, problems, status := run(folder, "check"); problems != want || status != 1 {
 		t.Errorf("got %d and %q", status, problems)
 	}
-	put(t, folder, "chats.cosplay", "  heading: \"Chat\"\n", "  heading: \"Chat\"\n  layout: workspace\n")
+	put(t, folder, "chats.cos", "  heading: \"Chat\"\n", "  heading: \"Chat\"\n  layout: workspace\n")
 	if _, problems, status := run(folder, "check"); status != 0 {
 		t.Errorf("with a frame of its own: got %d and %q", status, problems)
 	}
@@ -196,7 +196,7 @@ var pieceOf = regexp.MustCompile(`"[^"\n]*"|\w+|==|!=|[^\s\w"]`)
 
 // Whoever is in the middle of writing has a program with a hole in it. It is looked at all the same.
 func TestAProgramWithAHoleIsLookedAt(t *testing.T) {
-	files, err := filepath.Glob(filepath.Join(examples, "*", "*.cosplay"))
+	files, err := filepath.Glob(filepath.Join(examples, "*", "*.cos"))
 	if err != nil || len(files) == 0 {
 		t.Fatalf("no examples: %v", err)
 	}
@@ -221,8 +221,8 @@ func TestAProgramWithAHoleIsLookedAt(t *testing.T) {
 func TestArticlesAreSortedOnlyByDays(t *testing.T) {
 	folder := copied(t, "site")
 	put(t, folder, "content/changelog/first.md", "date: 2026-11-02", "date: TBD")
-	text := put(t, folder, "changelog.cosplay", `column date "Date" as relativeTime`, `column date "Date"`)
-	want := "changelog.cosplay:" + placeOf(t, text, "entries |newest") + ": newest needs a time, and date is text. A day is written as in 2026-01-31\n1 problem in 1 file\n"
+	text := put(t, folder, "changelog.cos", `column date "Date" as relativeTime`, `column date "Date"`)
+	want := "changelog.cos:" + placeOf(t, text, "entries |newest") + ": newest needs a time, and date is text. A day is written as in 2026-01-31\n1 problem in 1 file\n"
 	if out, problems, status := run(folder, "check"); out != "" || problems != want || status != 1 {
 		t.Errorf("got %d, %q and %q", status, out, problems)
 	}

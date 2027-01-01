@@ -70,6 +70,13 @@ func Check(files []*program.File, contracts Contracts, beside Beside) (*program.
 	}
 	// What a screen takes is known in every file by now, so each can lead to the screens of the others.
 	frame := checkers[0].app(made.Tools)
+	if !slices.ContainsFunc(files, mayShow) {
+		at := checkers[0]
+		if all[App] == nil && len(checkers) > 1 {
+			at = checkers[1]
+		}
+		at.wrong(tree.Place{Line: 1, Column: 1}, "this program has no screen, so there is nothing to show")
+	}
 	var mistakes []tree.Mistake
 	for _, c := range checkers {
 		c.frame = frame
@@ -79,6 +86,11 @@ func Check(files []*program.File, contracts Contracts, beside Beside) (*program.
 		mistakes = append(mistakes, c.sorted()...)
 	}
 	return made, mistakes
+}
+
+// mayShow tells whether a file has a screen, or a mistake that one may hide behind.
+func mayShow(file *program.File) bool {
+	return len(file.Screens) > 0 || len(file.Mistakes) > 0
 }
 
 func (c *checker) sorted() []tree.Mistake {
@@ -123,16 +135,16 @@ func (c *checker) introduce() {
 
 func (c *checker) domain() {
 	for _, use := range c.file.Uses {
-		c.wrong(use.Place, "use stands in app.cosplay alone")
+		c.wrong(use.Place, "use stands in app.cos alone")
 	}
 	if c.file.App != nil {
-		c.wrong(c.file.App.Place, "app stands in app.cosplay alone")
+		c.wrong(c.file.App.Place, "app stands in app.cos alone")
 	}
 	if c.file.Theme != nil {
-		c.wrong(c.file.Theme.Place, "theme stands in app.cosplay alone")
+		c.wrong(c.file.Theme.Place, "theme stands in app.cos alone")
 	}
 	for _, one := range c.file.Ready {
-		c.wrong(one.Place, "ready stands in app.cosplay alone")
+		c.wrong(one.Place, "ready stands in app.cos alone")
 	}
 	c.namesOnce()
 	for _, screen := range c.file.Screens {
@@ -168,7 +180,7 @@ func (c *checker) takes(from program.From) {
 			if at := slices.IndexFunc(offers.Procedures, func(one contract.Procedure) bool { return one.Name == name.Text }); at >= 0 {
 				c.taken[name.Text] = &program.Procedure{Procedure: &offers.Procedures[at], Domain: domain}
 				if c.file.Name == App {
-					c.wrong(name.Place, "app.cosplay takes only screens, and %s is a procedure", name.Text)
+					c.wrong(name.Place, "app.cos takes only screens, and %s is a procedure", name.Text)
 				}
 				continue
 			}
@@ -183,7 +195,7 @@ func (c *checker) takes(from program.From) {
 			c.wrong(name.Place, "%s isn't in %s.json", name.Text, domain)
 		default:
 			c.screens[name.Text] = nil
-			c.wrong(name.Place, "%s is neither in %s.json nor a screen of %s.cosplay", name.Text, domain, domain)
+			c.wrong(name.Place, "%s is neither in %s.json nor a screen of %s.cos", name.Text, domain, domain)
 		}
 	}
 }
