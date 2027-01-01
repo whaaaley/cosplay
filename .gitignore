@@ -3,4 +3,5 @@ build/
 /PLAN.md
 /archive/
 /.saga/
+/.notes/
 node_modules/
