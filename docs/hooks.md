@@ -105,7 +105,7 @@ A button, and a row of a list:
 | --- | --- |
 | screen | `heading`, what it `says`, `things`, and the `window` that is open, or `null` |
 | button | `label`, and `isBusy` while its request runs. It can't be pressed then |
-| list | `columns` with a heading each, which is empty above buttons, and `rows`. `more` is a button, or `null` at the end |
+| list | `columns` with a heading each, which is empty above buttons, and `rows`. Without a row there are no columns either. `more` is a button, or `null` at the end |
 | row | one cell for each column. A cell is a `text`, a `switch`, a `button`, or `nothing` where this person may not do it |
 | window | `heading`, `isQuestion`, `fields`, `button`, `cancel`, and what it `says` |
 | field | `label`, the `text` in it, and what is `wrong` with it, or `null` |

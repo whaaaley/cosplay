@@ -261,7 +261,7 @@ export const start = (module: WebAssembly.Module, bytes: ArrayBuffer, hooks: Hoo
       kind: 'list',
       id,
       says: said(note ?? [LOADING, why, empty, null][what], id, null),
-      columns: cells.map((one) => one.of === 'button' ? '' : one.label),
+      columns: rows.length === 0 ? [] : cells.map((one) => one.of === 'button' ? '' : one.label),
       rows: seen,
       more: what === 3 && pages.at(-1)!.next !== null ? button(`${id}/more`, 'Show more', isMore, () => void more(at)) : null,
     }

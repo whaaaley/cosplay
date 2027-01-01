@@ -60,6 +60,8 @@ describe('the list', () => {
     assert.deepEqual(here.list().says, { text: 'Loading', again: null })
     await settle()
     assert.deepEqual(here.list().says, { text: 'Nothing to do.', again: null })
+    // There is no heading without anything below it.
+    assert.deepEqual(here.list().columns, [])
     assert.deepEqual(here.list().rows, [])
   })
 

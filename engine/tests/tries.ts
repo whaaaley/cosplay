@@ -23,6 +23,7 @@ const tries: readonly (readonly [string, string, string, string])[] = [
   ['a reply that came too late is shown', drive, '=> hasStopped || here?.listings !== listings || listing.turn !== turn', '=> hasStopped'],
   ['a further page that came too late is shown', drive, 'if (hasStopped || listing.turn !== turn) return', 'if (hasStopped) return'],
   ['the visit before asks for its next page', drive, 'hasStopped || here?.listings !== listings || listing.turn', 'hasStopped || listing.turn'],
+  ['an empty list has headings', drive, 'rows.length === 0 ? [] : cells.map', 'cells.map'],
   ['columns have no heading', drive, "one.of === 'button' ? '' : one.label", "''"],
   // the switch
   ['a switch shows its new side only after the reply', drive, '{ isBusy: true, turned: message.turned }', '{ isBusy: true }'],
