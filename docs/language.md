@@ -62,7 +62,9 @@ A field or a parameter can have the name of a word, such as `open` in a chat. Th
 ### What may not be there
 
 `on NotFound` stands for a whole answer: what was asked for isn't there, or this person may not see it.
-It holds for what a screen asks with `load` or `follow`, and for a missing article. In a `follow` the answer can also come later, such as when somebody is taken out of a chat. It then stands in place of the messages.
+It holds for what a screen asks with `load` or `follow`, and for a missing article.
+
+In a `follow` the answer can also come later, such as when somebody is taken out of a chat. It then stands in place of the messages.
 
 A single value can be missing in an answer that came. Then an `if` with `Nothing` says what to show, and below it the value is there:
 

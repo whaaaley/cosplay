@@ -10,7 +10,9 @@ The file isn't code. It says what the program says, as numbers, so one engine ru
 
 ## What it can hold so far
 
-What the to-do app needs: a screen with an address, a heading, any number of `load`, and in `main` any number of `button` and `items`. In a row, `column`, `switch` and `button`. A `form` and a `confirm` with texts to type. Values are texts, ids, times and booleans, each of them `optional` or not. A press in a row can't need a value that can be missing there, and a list without `empty` says "Nothing here."
+What the to-do app needs: a screen with an address, a heading, any number of `load`, and in `main` any number of `button` and `items`. In a row, `column`, `switch` and `button`. A `form` and a `confirm` with texts to type. Values are texts, ids, times and booleans, each of them `optional` or not.
+
+A press in a row can't need a value that can be missing there, and a list without `empty` says "Nothing here."
 
 All else is refused with its place, such as `chats.cosplay:9:20: the engine doesn't know follow yet`. Nothing is left out without a word, but for the `use` lines: they are for [the glue](hooks.md#starting-an-app).
 

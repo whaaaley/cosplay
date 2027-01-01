@@ -22,7 +22,9 @@ app.stop()
 - The last part names who is signed in and how they came in. When that changes, the app says so with `login`, and the address stays.
 - The tools are chosen here. The `use` lines of a program aren't in its file, so one file runs with any tools.
 
-`start` throws when the file isn't one of this version. Later, what goes wrong with a request or an address stands on the screen. An error of `draw` itself can't, so it becomes an uncaught error of the page, at the first drawing and at any later one. The app sees it where it sees all others, in the browser's `error` event, and the next change is drawn again.
+`start` throws when the file isn't one of this version. Later, what goes wrong with a request or an address stands on the screen.
+
+An error of `draw` itself can't, so it becomes an uncaught error of the page, at the first drawing and at any later one. The app sees it where it sees all others, in the browser's `error` event, and the next change is drawn again.
 
 ## The four hooks
 
