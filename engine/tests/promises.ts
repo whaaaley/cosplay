@@ -20,7 +20,7 @@ const full: Screen = {
   things: [
     button('1/0', 'New to-do'),
     {
-      kind: 'list', id: '1/1', says: null, columns: ['Done', 'To-do', ''], more: button('1/1/more', 'Show more'),
+      kind: 'list', id: '1/1', says: { text: 'This may be old.', again: null }, columns: ['Done', 'To-do', ''], more: button('1/1/more', 'Show more'),
       rows: [
         { id: '1/1/a', says: { text: 'Nobody knows.', again: button('1/1/a/again', 'Try again') }, cells: [{ kind: 'switch', id: '1/1/a/0', label: 'Done', isOn: true, isBusy: false }, { kind: 'text', text: 'Milk' }, button('1/1/a/2', 'Delete')] },
         { id: '1/1/b', says: null, cells: [{ kind: 'nothing' }, { kind: 'text', text: '<b>Bread</b>' }, { kind: 'nothing' }] },
