@@ -1,0 +1,26 @@
+// Each entry is a Markdown file with a title and a date on top. A blog is written the same way.
+
+screen changelog()
+  at: "/changelog"
+  who: anyone
+  layout: site
+  heading: "Changelog"
+
+  const entries = articles "content/changelog"
+
+  main
+    items entry of entries newest
+      empty: "Nothing has changed yet."
+      press: go change(entry.name)
+      column title "Change"
+      column date "Date" as relativeTime
+
+screen change(entry: articles.name)
+  at: "/changelog/{entry}"
+  who: anyone
+  layout: site
+
+  on NotFound "There is no such entry."
+
+  main
+    article "content/changelog/{entry}.md"

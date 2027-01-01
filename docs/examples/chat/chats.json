@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "procedures": {
+    "createChat": {
+      "asks": "act",
+      "input": [{ "name": "name", "type": { "text": [1, 60] } }, { "name": "open", "type": "boolean" }],
+      "gives": { "id": { "id": "Chat" }, "name": { "text": [1, 60] }, "open": "boolean" },
+      "answers": ["Refused", "SignedOut", "AlreadyDone"],
+      "adds": ["Chat", "ChatMember"],
+      "fails": "Failed to make the chat."
+    },
+    "editChat": {
+      "asks": "act",
+      "input": [
+        { "name": "id", "type": { "id": "Chat" } },
+        { "name": "name", "type": { "text": [1, 60] } },
+        { "name": "open", "type": "boolean" }
+      ],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "edits": { "Chat": ["name", "open"] },
+      "fails": "Failed to change the chat."
+    },
+    "deleteChat": {
+      "asks": "act",
+      "input": [{ "name": "id", "type": { "id": "Chat" } }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "removes": ["Chat", "ChatMember", "Invite", "Message"],
+      "fails": "Failed to delete the chat."
+    },
+    "listMyChats": {
+      "asks": "load",
+      "rows": {
+        "of": "ChatMember",
+        "limit": 100,
+        "fields": {
+          "chat": { "fields": { "id": { "id": "Chat" }, "name": { "text": [1, 60] }, "open": "boolean" } }
+        }
+      },
+      "answers": ["SignedOut"],
+      "fails": "Failed to list your chats."
+    },
+    "listOpenChats": {
+      "asks": "load",
+      "rows": { "of": "Chat", "limit": 50, "fields": { "id": { "id": "Chat" }, "name": { "text": [1, 60] } } },
+      "answers": ["SignedOut"],
+      "fails": "Failed to list the open chats."
+    },
+    "joinChat": {
+      "asks": "act",
+      "input": [{ "name": "id", "type": { "id": "Chat" } }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "adds": ["ChatMember"],
+      "removes": ["Invite"],
+      "fails": "Failed to join the chat."
+    },
+    "listPeople": {
+      "asks": "load",
+      "input": [{ "name": "chat", "type": { "id": "Chat" } }],
+      "rows": {
+        "of": "ChatMember",
+        "limit": 100,
+        "fields": {
+          "user": { "fields": { "id": { "id": "User" }, "name": { "text": [1, 60] }, "handle": { "text": [3, 30] } } }
+        }
+      },
+      "answers": ["SignedOut"],
+      "fails": "Failed to list who is in the chat."
+    },
+    "removePerson": {
+      "asks": "act",
+      "input": [{ "name": "chat", "type": { "id": "Chat" } }, { "name": "user", "type": { "id": "User" } }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "removes": ["ChatMember"],
+      "fails": "Failed to take this person out of the chat."
+    },
+    "inviteFriend": {
+      "asks": "act",
+      "input": [{ "name": "chat", "type": { "id": "Chat" } }, { "name": "friend", "type": { "id": "User" } }],
+      "answers": ["Refused", "SignedOut", "AlreadyDone"],
+      "adds": ["Invite"],
+      "fails": "Failed to invite your friend."
+    },
+    "listInvites": {
+      "asks": "load",
+      "rows": {
+        "of": "Invite",
+        "limit": 100,
+        "fields": {
+          "id": { "id": "Invite" },
+          "chat": { "fields": { "id": { "id": "Chat" }, "name": { "text": [1, 60] } } },
+          "sender": { "fields": { "name": { "text": [1, 60] } } }
+        }
+      },
+      "answers": ["SignedOut"],
+      "fails": "Failed to list your invitations."
+    },
+    "listInvited": {
+      "asks": "load",
+      "input": [{ "name": "chat", "type": { "id": "Chat" } }],
+      "rows": {
+        "of": "Invite",
+        "limit": 100,
+        "fields": {
+          "id": { "id": "Invite" },
+          "receiver": { "fields": { "name": { "text": [1, 60] } } },
+          "sender": { "fields": { "name": { "text": [1, 60] } } }
+        }
+      },
+      "answers": ["SignedOut"],
+      "fails": "Failed to list who is invited."
+    },
+    "dropInvite": {
+      "asks": "act",
+      "input": [{ "name": "id", "type": { "id": "Invite" } }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "removes": ["Invite"],
+      "fails": "Failed to take the invitation away."
+    },
+    "followMessages": {
+      "asks": "follow",
+      "input": [{ "name": "chat", "type": { "id": "Chat" } }],
+      "rows": {
+        "of": "Message",
+        "limit": 50,
+        "fields": {
+          "id": { "id": "Message" },
+          "author": { "fields": { "id": { "id": "User" }, "name": { "text": [1, 60] } } },
+          "body": { "text": [1, 4000] },
+          "madeAt": "time"
+        }
+      },
+      "answers": ["NotFound", "SignedOut"],
+      "fails": "Failed to load the messages."
+    },
+    "sendMessage": {
+      "asks": "act",
+      "input": [{ "name": "chat", "type": { "id": "Chat" } }, { "name": "body", "type": { "text": [1, 4000] } }],
+      "gives": { "id": { "id": "Message" }, "body": { "text": [1, 4000] }, "madeAt": "time" },
+      "answers": ["Refused", "SignedOut", "AlreadyDone"],
+      "adds": ["Message"],
+      "fails": "Failed to send the message."
+    },
+    "deleteMessage": {
+      "asks": "act",
+      "input": [{ "name": "id", "type": { "id": "Message" } }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "removes": ["Message"],
+      "fails": "Failed to delete the message."
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "procedures": {
+    "askFriend": {
+      "asks": "act",
+      "input": [{ "name": "handle", "type": { "text": [3, 30] } }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "adds": ["FriendRequest"],
+      "fails": "Failed to send the request."
+    },
+    "listRequests": {
+      "asks": "load",
+      "rows": {
+        "of": "FriendRequest",
+        "limit": 100,
+        "fields": {
+          "id": { "id": "FriendRequest" },
+          "sender": { "fields": { "name": { "text": [1, 60] }, "handle": { "text": [3, 30] } } }
+        }
+      },
+      "answers": ["SignedOut"],
+      "fails": "Failed to list who asked you."
+    },
+    "acceptFriend": {
+      "asks": "act",
+      "input": [{ "name": "id", "type": { "id": "FriendRequest" } }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "adds": ["Friend"],
+      "removes": ["FriendRequest"],
+      "fails": "Failed to accept the request."
+    },
+    "dropRequest": {
+      "asks": "act",
+      "input": [{ "name": "id", "type": { "id": "FriendRequest" } }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "removes": ["FriendRequest"],
+      "fails": "Failed to take the request away."
+    },
+    "listFriends": {
+      "asks": "load",
+      "rows": {
+        "of": "Friend",
+        "limit": 100,
+        "fields": {
+          "other": { "fields": { "id": { "id": "User" }, "name": { "text": [1, 60] }, "handle": { "text": [3, 30] } } }
+        }
+      },
+      "answers": ["SignedOut"],
+      "fails": "Failed to list your friends."
+    },
+    "removeFriend": {
+      "asks": "act",
+      "input": [{ "name": "person", "type": { "id": "User" } }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "removes": ["Friend"],
+      "fails": "Failed to end the friendship."
+    }
+  }
+}

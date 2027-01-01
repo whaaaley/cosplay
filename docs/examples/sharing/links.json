@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "procedures": {
+    "readLink": {
+      "asks": "load",
+      "input": [{ "name": "id", "type": { "id": "Bookmark" } }],
+      "gives": { "url": { "optional": { "text": [1, 2048] } } },
+      "answers": ["NotFound", "SignedOut"],
+      "fails": "Failed to read the bookmark's link."
+    },
+    "createLink": {
+      "asks": "act",
+      "input": [{ "name": "id", "type": { "id": "Bookmark" } }],
+      "gives": { "url": { "text": [1, 2048] } },
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "adds": ["ShareLink"],
+      "fails": "Failed to make a link."
+    },
+    "deleteLink": {
+      "asks": "act",
+      "input": [{ "name": "id", "type": { "id": "Bookmark" } }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "removes": ["ShareLink"],
+      "fails": "Failed to turn the link off."
+    },
+    "readLinkedArchive": {
+      "asks": "load",
+      "input": [{ "name": "token", "type": { "secret": "ShareLink" } }],
+      "gives": {
+        "title": { "text": [1, 512] },
+        "url": { "text": [1, 2048] },
+        "archiveStatus": { "one": ["pending", "ready", "partial", "failed"] },
+        "sharedBy": { "text": [0, 200] },
+        "words": { "text": [0, 1000000] },
+        "author": { "text": [0, 200] },
+        "site": { "text": [0, 200] },
+        "files": { "list": "file", "least": 0, "most": 200 }
+      },
+      "answers": ["NotFound"],
+      "fails": "Failed to open the link."
+    }
+  }
+}

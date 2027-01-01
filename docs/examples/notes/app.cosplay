@@ -1,0 +1,27 @@
+// What belongs to the whole app: its name, its menu, its look, signing in, and the tools.
+
+from notes take { notes }
+
+app Notes
+  layout: workspace
+  menu: notes
+
+theme
+  accent: violet
+  corners: round
+  spacing: compact
+
+ready signIn
+  at: "/sign-in"
+  heading: "Welcome back"
+  then go notes()
+
+ready signUp
+  at: "/sign-up"
+  then go notes()
+
+use vue for framework
+use viewport for components
+use tanstack for load, act
+use trpc for calls
+use betterAuth for ready

@@ -1,0 +1,22 @@
+// The front half of roleplay's docs/teams.md and docs/domain.md: who is in a team.
+// Roleplay's drafts have no listMembers yet, so what teams.json says of it is a guess.
+
+from teams take { listMembers, setRole, deleteTeam }
+from bookmarks take { bookmarks }
+
+screen members(team: Team.id)
+  at: "/teams/{team}"
+  heading: "Members"
+
+  const members = load listMembers(team)
+
+  main
+    button "Delete team" open dropTeam(team)
+    items member of members
+      column user.name "Name"
+      field role "Role" = member.role act setRole(team, member.user.id, role)
+
+confirm dropTeam(team: Team.id)
+  heading: "Delete this team?"
+  paragraph "Its bookmarks stay with their owners."
+  button "Delete" act deleteTeam(team) then go bookmarks()

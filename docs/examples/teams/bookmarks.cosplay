@@ -1,0 +1,37 @@
+// The front half of roleplay's docs/teams.md: bookmarks, and bringing one into a team.
+// Roleplay's drafts have no listTeams yet, so what teams.json says of it is a guess.
+
+from bookmarks take { listBookmarks, updateBookmark, shareWithTeam, deleteBookmark }
+from teams take { listTeams }
+
+screen bookmarks()
+  at: "/bookmarks"
+  heading: "Bookmarks"
+
+  const bookmarks = load listBookmarks()
+
+  main
+    items bookmark of bookmarks
+      empty: "No bookmarks yet."
+      search: title, url
+      sort: title
+      column title "Title"
+      column url "Address" as link
+      button "Rename" open rename(bookmark)
+      button "Share with a team" open bringIn(bookmark)
+      button "Delete" open dropBookmark(bookmark)
+
+form rename(bookmark: listBookmarks.row)
+  heading: "Rename"
+  field newTitle "Title" = bookmark.title
+  button "Save" act updateBookmark(bookmark.id, newTitle)
+
+form bringIn(bookmark: listBookmarks.row)
+  heading: "Share with a team"
+  const teams = load listTeams()
+  field team "Team" among teams as name
+  button "Share" act shareWithTeam(bookmark.id, team)
+
+confirm dropBookmark(bookmark: listBookmarks.row)
+  heading: "Delete this bookmark?"
+  button "Delete" act deleteBookmark(bookmark.id)

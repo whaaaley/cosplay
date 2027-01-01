@@ -1,0 +1,26 @@
+// The front half of roleplay's docs/todo.md.
+
+from todos take { listTodos, addTodo, finishTodo, deleteTodo }
+
+screen todos(inside: TodoList.id)
+  at: "/lists/{inside}"
+  heading: "To-dos"
+
+  const todos = load listTodos(inside)
+
+  main
+    button "New to-do" open writeTodo(inside)
+    items todo of todos
+      empty: "Nothing to do."
+      switch finished "Done" act finishTodo(todo.id, finished)
+      column title "To-do"
+      button "Delete" open dropTodo(todo)
+
+form writeTodo(inside: TodoList.id)
+  heading: "New to-do"
+  field title "To-do"
+  button "Add" act addTodo(inside, title)
+
+confirm dropTodo(todo: listTodos.row)
+  heading: "Delete this to-do?"
+  button "Delete" act deleteTodo(todo.id)

@@ -1,0 +1,190 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "cosplay",
+  "scopeName": "source.cosplay",
+  "fileTypes": [
+    "cosplay"
+  ],
+  "patterns": [
+    {
+      "include": "#all"
+    }
+  ],
+  "repository": {
+    "all": {
+      "patterns": [
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#text"
+        },
+        {
+          "include": "#from"
+        },
+        {
+          "include": "#heading"
+        },
+        {
+          "include": "#label"
+        },
+        {
+          "include": "#field"
+        },
+        {
+          "include": "#member"
+        },
+        {
+          "include": "#fixed"
+        },
+        {
+          "include": "#type"
+        },
+        {
+          "include": "#word"
+        },
+        {
+          "include": "#call"
+        },
+        {
+          "include": "#operator"
+        },
+        {
+          "include": "#punctuation"
+        }
+      ]
+    },
+    "comment": {
+      "name": "comment.line.double-slash.cosplay",
+      "match": "//.*$"
+    },
+    "text": {
+      "name": "string.quoted.double.cosplay",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        {
+          "name": "constant.character.escape.cosplay",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "from": {
+      "match": "^(from)\\s+([A-Za-z]\\w*)\\s+(take)\\b",
+      "captures": {
+        "1": {
+          "name": "keyword.control.cosplay"
+        },
+        "2": {
+          "name": "entity.name.namespace.cosplay"
+        },
+        "3": {
+          "name": "keyword.control.cosplay"
+        }
+      }
+    },
+    "heading": {
+      "patterns": [
+        {
+          "match": "^(screen|form|confirm|part)\\s+([A-Za-z]\\w*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.cosplay"
+            },
+            "2": {
+              "name": "entity.name.function.cosplay"
+            }
+          }
+        },
+        {
+          "name": "storage.type.cosplay",
+          "match": "^(app|theme)\\b"
+        }
+      ]
+    },
+    "label": {
+      "patterns": [
+        {
+          "match": "^\\s+(at|heading|layout|menu|who|empty|sort|search|press)(:)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.cosplay"
+            },
+            "2": {
+              "name": "punctuation.separator.cosplay"
+            }
+          }
+        },
+        {
+          "match": "\\b([a-z]\\w*)(:)",
+          "captures": {
+            "1": {
+              "name": "variable.other.property.cosplay"
+            },
+            "2": {
+              "name": "punctuation.separator.cosplay"
+            }
+          }
+        }
+      ]
+    },
+    "field": {
+      "match": "^\\s+(field|switch|column)\\s+([a-z][\\w.]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.other.cosplay"
+        },
+        "2": {
+          "name": "variable.other.property.cosplay"
+        }
+      }
+    },
+    "member": {
+      "match": "(\\.)([a-z]\\w*)",
+      "captures": {
+        "1": {
+          "name": "punctuation.accessor.cosplay"
+        },
+        "2": {
+          "name": "variable.other.property.cosplay"
+        }
+      }
+    },
+    "fixed": {
+      "name": "constant.language.cosplay",
+      "match": "\\b(NotFound|Nothing|anyone|true|false)\\b"
+    },
+    "type": {
+      "name": "entity.name.type.cosplay",
+      "match": "\\b[A-Z]\\w*"
+    },
+    "word": {
+      "patterns": [
+        {
+          "name": "keyword.control.cosplay",
+          "match": "\\b(if|on|then|from|take|use|for|of|among|as)\\b"
+        },
+        {
+          "name": "storage.type.cosplay",
+          "match": "\\b(const|app|screen|form|confirm|part|theme|ready)\\b"
+        },
+        {
+          "name": "keyword.other.cosplay",
+          "match": "\\b(load|follow|act|open|go|main|aside|section|items|column|button|switch|field|paragraph|card|picture|article|articles|newest|at|heading|layout|menu|who|empty|sort|search|press)\\b(?!\\s?\\()"
+        }
+      ]
+    },
+    "call": {
+      "name": "entity.name.function.cosplay",
+      "match": "\\b[a-z]\\w*(?=\\s?\\()"
+    },
+    "operator": {
+      "name": "keyword.operator.cosplay",
+      "match": "==|!=|="
+    },
+    "punctuation": {
+      "name": "punctuation.cosplay",
+      "match": "[{}()\\[\\],]"
+    }
+  }
+}

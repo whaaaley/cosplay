@@ -1,0 +1,30 @@
+// A page that sells something. It asks no procedure.
+
+screen home()
+  at: "/"
+  who: anyone
+  layout: site
+  heading: "Save a page, and keep it."
+
+  main
+    paragraph "Pages change and disappear. A saved one stays as you saw it."
+    button "Get started" go start()
+    picture "content/library.svg" "The library, with six saved pages"
+    section "Why people keep pages"
+      card "It stays"
+        paragraph "The whole page is stored, with its pictures."
+      card "It is found again"
+        paragraph "Every word on it can be searched."
+      card "It is shared"
+        paragraph "Friends see what you saw, even when the page is gone."
+    section "Questions"
+      article "content/questions.md"
+
+screen start()
+  at: "/start"
+  who: anyone
+  layout: site
+  heading: "Get started"
+
+  main
+    article "content/start.md"

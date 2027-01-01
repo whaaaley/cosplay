@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "procedures": {
+    "listTodos": {
+      "asks": "load",
+      "input": [{ "name": "inside", "type": { "id": "TodoList" } }],
+      "rows": {
+        "of": "Todo",
+        "limit": 100,
+        "fields": { "id": { "id": "Todo" }, "title": { "text": [1, 200] }, "finished": "boolean" }
+      },
+      "answers": ["SignedOut"],
+      "fails": "Failed to list the to-dos."
+    },
+    "addTodo": {
+      "asks": "act",
+      "input": [
+        { "name": "inside", "type": { "id": "TodoList" } },
+        { "name": "title", "type": { "text": [1, 200] } }
+      ],
+      "gives": { "id": { "id": "Todo" }, "title": { "text": [1, 200] }, "finished": "boolean" },
+      "answers": ["Refused", "SignedOut", "AlreadyDone"],
+      "adds": ["Todo"],
+      "fails": "Failed to add the to-do."
+    },
+    "finishTodo": {
+      "asks": "act",
+      "input": [{ "name": "id", "type": { "id": "Todo" } }, { "name": "finished", "type": "boolean" }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "edits": { "Todo": ["finished"] },
+      "fails": "Failed to save the to-do."
+    },
+    "deleteTodo": {
+      "asks": "act",
+      "input": [{ "name": "id", "type": { "id": "Todo" } }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "removes": ["Todo"],
+      "fails": "Failed to delete the to-do."
+    }
+  }
+}

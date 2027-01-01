@@ -1,0 +1,37 @@
+// A notes app: a sorted list, a form that starts with what is there, and a question.
+
+from notes take { listNotes, createNote, updateNote, deleteNote }
+
+screen notes()
+  at: "/"
+  heading: "Notes"
+
+  const notes = load listNotes()
+
+  main
+    button "New note" open writeNote()
+    items note of notes
+      empty: "No notes yet. Write one with New note."
+      sort: changedAt newest, title
+      column title "Title"
+      column changedAt "Changed" as relativeTime
+      press: open editNote(note)
+      button "Edit" open editNote(note)
+      button "Delete" open dropNote(note)
+
+form writeNote()
+  heading: "New note"
+  field title "Title"
+  field body "Note" as textArea
+  button "Save note" act createNote(title, body)
+
+form editNote(note: listNotes.row)
+  heading: "Edit note"
+  field newTitle "Title" = note.title
+  field newBody "Note" = note.body as textArea
+  button "Save note" act updateNote(note.id, newTitle, newBody)
+
+confirm dropNote(note: listNotes.row)
+  heading: "Delete this note?"
+  paragraph "Its history goes with it."
+  button "Delete" act deleteNote(note.id)

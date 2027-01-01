@@ -1,0 +1,12 @@
+// The front half of roleplay's docs/shares.md: a copy of a shared page. It is a bookmark, so it belongs here.
+
+from bookmarks take { keepShare }
+from shares take { shared }
+
+screen keep(id: Share.id)
+  at: "/shared/{id}/keep"
+  heading: "Keep a copy"
+
+  main
+    paragraph "The page and its pictures are saved in your own library."
+    button "Save to my library" act keepShare(id) then go shared()

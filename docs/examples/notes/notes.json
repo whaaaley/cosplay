@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "procedures": {
+    "listNotes": {
+      "asks": "load",
+      "rows": {
+        "of": "Note",
+        "limit": 100,
+        "fields": {
+          "id": { "id": "Note" },
+          "title": { "text": [1, 200] },
+          "body": { "text": [0, 100000] },
+          "changedAt": "time"
+        }
+      },
+      "answers": ["SignedOut"],
+      "fails": "Failed to list your notes."
+    },
+    "createNote": {
+      "asks": "act",
+      "input": [
+        { "name": "title", "type": { "text": [1, 200] } },
+        { "name": "body", "type": { "text": [0, 100000] } }
+      ],
+      "gives": { "id": { "id": "Note" } },
+      "answers": ["Refused", "SignedOut", "AlreadyDone"],
+      "adds": ["Note"],
+      "fails": "Failed to save the note."
+    },
+    "updateNote": {
+      "asks": "act",
+      "input": [
+        { "name": "id", "type": { "id": "Note" } },
+        { "name": "newTitle", "type": { "text": [1, 200] } },
+        { "name": "newBody", "type": { "text": [0, 100000] } }
+      ],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "edits": { "Note": ["title", "body"] },
+      "fails": "Failed to save the note."
+    },
+    "deleteNote": {
+      "asks": "act",
+      "input": [{ "name": "id", "type": { "id": "Note" } }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "removes": ["Note"],
+      "fails": "Failed to delete the note."
+    }
+  }
+}

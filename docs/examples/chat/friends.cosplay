@@ -1,0 +1,41 @@
+// The front half of roleplay's docs/chat.md: who is a friend of whom.
+
+from friends take { askFriend, listRequests, acceptFriend, dropRequest, listFriends, removeFriend }
+
+screen friends()
+  at: "/friends"
+  heading: "Friends"
+
+  const requests = load listRequests()
+  const friends = load listFriends()
+
+  main
+    button "Add a friend" open findFriend()
+    items request of requests
+      empty: "Nobody is waiting for an answer."
+      column sender.name "Name"
+      button "Accept" open befriend(request)
+      button "Decline" open refuseFriend(request)
+    items friend of friends
+      empty: "No friends yet."
+      search: other.name, other.handle
+      column other.name "Name"
+      column other.handle "Handle"
+      button "Remove" open dropFriend(friend)
+
+form findFriend()
+  heading: "Add a friend"
+  field handle "Handle"
+  button "Ask" act askFriend(handle)
+
+confirm befriend(request: listRequests.row)
+  heading: "Accept this request?"
+  button "Accept" act acceptFriend(request.id)
+
+confirm refuseFriend(request: listRequests.row)
+  heading: "Decline this request?"
+  button "Decline" act dropRequest(request.id)
+
+confirm dropFriend(friend: listFriends.row)
+  heading: "Remove this friend?"
+  button "Remove" act removeFriend(friend.other.id)

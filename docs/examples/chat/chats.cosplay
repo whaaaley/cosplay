@@ -1,0 +1,105 @@
+// The front half of roleplay's docs/chat.md: chats, their people and their messages.
+
+from chats take { createChat, editChat, deleteChat, listMyChats, listOpenChats, joinChat, listPeople, removePerson }
+from chats take { inviteFriend, listInvites, listInvited, dropInvite, followMessages, sendMessage, deleteMessage }
+from friends take { listFriends }
+
+screen chats()
+  at: "/"
+  heading: "Chats"
+
+  const mine = load listMyChats()
+  const invites = load listInvites()
+  const others = load listOpenChats()
+
+  main
+    button "New chat" open startChat()
+    items one of mine
+      empty: "You are in no chat yet."
+      press: go room(one.chat.id)
+      column chat.name "Chat"
+      button "Settings" open changeChat(one)
+    section "Invitations"
+      items invite of invites
+        empty: "Nobody has invited you."
+        column chat.name "Chat"
+        column sender.name "From"
+        button "Join" open join(invite.chat.id)
+        button "Decline" open declineInvite(invite.id)
+    section "Open to everyone"
+      items chat of others
+        empty: "There is no open chat."
+        column name "Chat"
+        button "Join" open join(chat.id)
+
+screen room(chat: Chat.id)
+  at: "/chats/{chat}"
+  heading: "Chat"
+
+  const messages = follow followMessages(chat)
+  const people = load listPeople(chat)
+  const invited = load listInvited(chat)
+
+  on NotFound "This chat isn't there, or you are no longer in it."
+
+  main
+    items message of messages as bubbles
+      empty: "No messages yet."
+      column author.name "From"
+      column body "Message"
+      column madeAt "Sent" as relativeTime
+      button "Delete" open dropMessage(message)
+    writeMessage(chat)
+  aside
+    button "Invite a friend" open invite(chat)
+    button "Delete chat" open dropChat(chat)
+    items person of people
+      column user.name "In this chat"
+      button "Remove" open dropPerson(chat, person)
+    items guest of invited
+      empty: "Nobody is invited."
+      column receiver.name "Invited"
+      button "Take back" open declineInvite(guest.id)
+
+form writeMessage(chat: Chat.id)
+  field body "Message" as textArea
+  button "Send" act sendMessage(chat, body)
+
+form startChat()
+  heading: "New chat"
+  field name "Name"
+  field open "Everyone may join"
+  button "Create" act createChat(name, open)
+
+form changeChat(mine: listMyChats.row)
+  heading: "Settings"
+  field name "Name" = mine.chat.name
+  field open "Everyone may join" = mine.chat.open
+  button "Save" act editChat(mine.chat.id, name, open)
+
+form invite(chat: Chat.id)
+  heading: "Invite a friend"
+  const friends = load listFriends()
+  field friend "Friend" among friends.other as name
+  button "Invite" act inviteFriend(chat, friend)
+
+confirm join(chat: Chat.id)
+  heading: "Join this chat?"
+  button "Join" act joinChat(chat)
+
+confirm declineInvite(invite: Invite.id)
+  heading: "Remove this invitation?"
+  button "Remove" act dropInvite(invite)
+
+confirm dropMessage(message: followMessages.row)
+  heading: "Delete this message?"
+  button "Delete" act deleteMessage(message.id)
+
+confirm dropPerson(chat: Chat.id, person: listPeople.row)
+  heading: "Remove this person?"
+  button "Remove" act removePerson(chat, person.user.id)
+
+confirm dropChat(chat: Chat.id)
+  heading: "Delete this chat?"
+  paragraph "All its messages go with it."
+  button "Delete" act deleteChat(chat) then go chats()

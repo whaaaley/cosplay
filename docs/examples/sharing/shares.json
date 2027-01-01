@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "procedures": {
+    "sendShare": {
+      "asks": "act",
+      "input": [
+        { "name": "id", "type": { "id": "Bookmark" } },
+        { "name": "friends", "type": { "list": { "id": "User" }, "least": 1, "most": 50 } },
+        { "name": "message", "type": { "text": [0, 2000] } }
+      ],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "adds": ["Share"],
+      "fails": "Failed to share the bookmark."
+    },
+    "unshare": {
+      "asks": "act",
+      "input": [{ "name": "id", "type": { "id": "Share" } }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "removes": ["Share"],
+      "fails": "Failed to stop sharing."
+    },
+    "dismissShare": {
+      "asks": "act",
+      "input": [{ "name": "id", "type": { "id": "Share" } }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "removes": ["Share"],
+      "fails": "Failed to remove the shared bookmark."
+    },
+    "listShares": {
+      "asks": "load",
+      "rows": {
+        "of": "Share",
+        "limit": 100,
+        "fields": {
+          "id": { "id": "Share" },
+          "bookmark": { "fields": { "title": { "text": [1, 512] }, "url": { "text": [1, 2048] }, "archiveStatus": { "one": ["pending", "ready", "partial", "failed"] } } },
+          "sender": { "fields": { "name": { "text": [1, 200] } } },
+          "message": { "text": [0, 2000] },
+          "readAt": { "optional": "time" },
+          "madeAt": "time"
+        }
+      },
+      "answers": ["SignedOut"],
+      "fails": "Failed to list what was shared with you."
+    },
+    "listReceivers": {
+      "asks": "load",
+      "input": [{ "name": "id", "type": { "id": "Bookmark" } }],
+      "rows": {
+        "of": "Share",
+        "limit": 100,
+        "fields": {
+          "id": { "id": "Share" },
+          "receiver": { "fields": { "name": { "text": [1, 200] } } },
+          "madeAt": "time"
+        }
+      },
+      "answers": ["NotFound", "SignedOut"],
+      "fails": "Failed to list who this is shared with."
+    },
+    "markShareRead": {
+      "asks": "act",
+      "input": [{ "name": "id", "type": { "id": "Share" } }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "edits": { "Share": ["readAt"] },
+      "fails": "Failed to mark the share as seen."
+    },
+    "readSharedArchive": {
+      "asks": "load",
+      "input": [{ "name": "id", "type": { "id": "Share" } }],
+      "gives": {
+        "message": { "text": [0, 2000] },
+        "title": { "text": [1, 512] },
+        "url": { "text": [1, 2048] },
+        "words": { "text": [0, 1000000] },
+        "author": { "text": [0, 200] },
+        "site": { "text": [0, 200] },
+        "files": { "list": "file", "least": 0, "most": 200 }
+      },
+      "answers": ["NotFound", "Refused", "SignedOut"],
+      "fails": "Failed to open the shared archive."
+    }
+  }
+}

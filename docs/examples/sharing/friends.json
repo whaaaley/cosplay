@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "procedures": {
+    "listFriends": {
+      "asks": "load",
+      "rows": {
+        "of": "Friend",
+        "limit": 100,
+        "fields": {
+          "other": { "fields": { "id": { "id": "User" }, "name": { "text": [1, 60] }, "handle": { "text": [3, 30] } } }
+        }
+      },
+      "answers": ["SignedOut"],
+      "fails": "Failed to list your friends."
+    }
+  }
+}

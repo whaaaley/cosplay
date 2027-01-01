@@ -1,0 +1,68 @@
+// The front half of roleplay's docs/shares.md: pages sent to friends.
+
+from shares take { sendShare, unshare, dismissShare, listShares, listReceivers, markShareRead, readSharedArchive }
+from friends take { listFriends }
+from links take { publicLink }
+from bookmarks take { keep }
+
+part pageView(archive: readSharedArchive.answer)
+
+screen shared()
+  at: "/shared"
+  heading: "Shared with me"
+
+  const shares = load listShares()
+
+  main
+    items share of shares
+      empty: "Nobody has shared anything with you yet."
+      search: bookmark.title, sender.name
+      press: go sharedPage(share.id)
+      column bookmark.title "Page"
+      column sender.name "From"
+      column message "Message"
+      column madeAt "Sent" as relativeTime
+      button "Dismiss" open dropShare(share)
+
+screen sharedPage(id: Share.id)
+  at: "/shared/{id}"
+  heading: "Shared page"
+
+  const archive = load readSharedArchive(id)
+
+  on NotFound "This page is no longer shared with you."
+
+  main
+    button "Keep a copy" go keep(id)
+    button "Mark as read" act markShareRead(id)
+    pageView(archive)
+
+screen sharing(id: Bookmark.id)
+  at: "/bookmarks/{id}/sharing"
+  heading: "Sharing"
+
+  const receivers = load listReceivers(id)
+
+  main
+    button "Share with friends" open share(id)
+    button "Public link" go publicLink(id)
+    items receiver of receivers
+      empty: "Shared with nobody."
+      column receiver.name "Shared with"
+      column madeAt "Since" as relativeTime
+      button "Stop sharing" open dropReceiver(receiver)
+
+form share(id: Bookmark.id)
+  heading: "Share with friends"
+  const people = load listFriends()
+  field friends "Friends" among people.other as name
+  field message "Message" as textArea
+  button "Share" act sendShare(id, friends, message)
+
+confirm dropShare(share: listShares.row)
+  heading: "Dismiss this?"
+  button "Dismiss" act dismissShare(share.id)
+
+confirm dropReceiver(receiver: listReceivers.row)
+  heading: "Stop sharing?"
+  button "Stop sharing" act unshare(receiver.id)

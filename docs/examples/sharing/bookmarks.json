@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "procedures": {
+    "keepShare": {
+      "asks": "act",
+      "input": [{ "name": "id", "type": { "id": "Share" } }],
+      "gives": { "bookmark": { "id": "Bookmark" } },
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "adds": ["Bookmark", "Capture"],
+      "fails": "Failed to save the shared bookmark to your library."
+    }
+  }
+}

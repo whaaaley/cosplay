@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "procedures": {
+    "listTeams": {
+      "asks": "load",
+      "rows": { "of": "Team", "limit": 100, "fields": { "id": { "id": "Team" }, "name": { "text": [1, 100] } } },
+      "answers": ["SignedOut"],
+      "fails": "Failed to list your teams."
+    },
+    "listMembers": {
+      "asks": "load",
+      "input": [{ "name": "team", "type": { "id": "Team" } }],
+      "rows": {
+        "of": "TeamMember",
+        "limit": 100,
+        "fields": {
+          "id": { "id": "TeamMember" },
+          "user": { "fields": { "id": { "id": "User" }, "name": { "text": [1, 200] } } },
+          "role": { "one": ["reader", "editor"] }
+        }
+      },
+      "answers": ["SignedOut"],
+      "fails": "Failed to list the members."
+    },
+    "setRole": {
+      "asks": "act",
+      "input": [
+        { "name": "team", "type": { "id": "Team" } },
+        { "name": "user", "type": { "id": "User" } },
+        { "name": "role", "type": { "one": ["reader", "editor"] } }
+      ],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "adds": ["TeamMember"],
+      "edits": { "TeamMember": ["role"] },
+      "fails": "Failed to change the role."
+    },
+    "deleteTeam": {
+      "asks": "act",
+      "input": [{ "name": "id", "type": { "id": "Team" } }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "edits": { "Bookmark": ["team"] },
+      "removes": ["Team", "TeamMember"],
+      "fails": "Failed to delete the team."
+    }
+  }
+}

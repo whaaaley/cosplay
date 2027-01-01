@@ -1,0 +1,38 @@
+// The front half of roleplay's docs/shares.md: a link that anyone can open.
+
+from links take { readLink, createLink, deleteLink, readLinkedArchive }
+
+part publicPageView(archive: readLinkedArchive.answer)
+
+screen publicLink(id: Bookmark.id)
+  at: "/bookmarks/{id}/link"
+  heading: "Public link"
+
+  const link = load readLink(id)
+
+  on NotFound "This bookmark isn't there."
+
+  main
+    if (link.url == Nothing)
+      paragraph "There is no public link."
+      button "Make a link" act createLink(id)
+    if (link.url != Nothing)
+      paragraph link.url as copyField
+      button "Delete the link" open dropLink(id)
+
+confirm dropLink(id: Bookmark.id)
+  heading: "Delete the public link?"
+  paragraph "Whoever has the link can no longer open the page."
+  button "Delete" act deleteLink(id)
+
+screen publicPage(token: ShareLink.token)
+  at: "/p/{token}"
+  who: anyone
+  layout: plain
+
+  const archive = load readLinkedArchive(token)
+
+  on NotFound "This link doesn't work anymore."
+
+  main
+    publicPageView(archive)

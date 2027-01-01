@@ -1,0 +1,18 @@
+// Documentation: a list of pages beside the one that is open.
+
+screen guide(page: articles.name)
+  at: "/docs/{page}"
+  who: anyone
+  layout: docs
+
+  const pages = articles "content/docs"
+
+  on NotFound "There is no such page."
+
+  main
+    article "content/docs/{page}.md"
+  aside
+    items one of pages
+      search: title
+      press: go guide(one.name)
+      column title "Pages"

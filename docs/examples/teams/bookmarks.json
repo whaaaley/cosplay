@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "procedures": {
+    "listBookmarks": {
+      "asks": "load",
+      "rows": {
+        "of": "Bookmark",
+        "limit": 100,
+        "fields": {
+          "id": { "id": "Bookmark" },
+          "title": { "text": [1, 512] },
+          "url": { "text": [1, 2048] },
+          "team": { "optional": { "id": "Team" } }
+        }
+      },
+      "answers": ["SignedOut"],
+      "fails": "Failed to list your bookmarks."
+    },
+    "updateBookmark": {
+      "asks": "act",
+      "input": [
+        { "name": "id", "type": { "id": "Bookmark" } },
+        { "name": "newTitle", "type": { "text": [1, 512] } }
+      ],
+      "gives": { "id": { "id": "Bookmark" }, "title": { "text": [1, 512] }, "url": { "text": [1, 2048] } },
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "edits": { "Bookmark": ["title"] },
+      "fails": "Failed to save the bookmark."
+    },
+    "shareWithTeam": {
+      "asks": "act",
+      "input": [{ "name": "id", "type": { "id": "Bookmark" } }, { "name": "team", "type": { "id": "Team" } }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "edits": { "Bookmark": ["team"] },
+      "fails": "Failed to share the bookmark."
+    },
+    "deleteBookmark": {
+      "asks": "act",
+      "input": [{ "name": "id", "type": { "id": "Bookmark" } }],
+      "answers": ["NotFound", "Refused", "SignedOut", "AlreadyDone"],
+      "removes": ["Bookmark"],
+      "fails": "Failed to delete the bookmark."
+    }
+  }
+}
