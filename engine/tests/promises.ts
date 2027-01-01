@@ -5,7 +5,7 @@ import type { Act, Event, Hooks, Load, Screen } from '../hooks/interface.ts'
 // A place to draw on. `seen` reads what a person sees, and the others do what a person does, by the labels that stand there.
 export type Stage = Readonly<{
   draw: Hooks['draw']
-  seen: () => unknown
+  seen: () => unknown | Promise<unknown>
   press: (label: string) => void | Promise<void>
   turn: (label: string) => void | Promise<void>
   type: (label: string, text: string) => void | Promise<void>
@@ -66,7 +66,7 @@ export const draws: Record<string, (stage: Stage) => Promise<void>> = {
     for (const screen of [bare, full, form('', null, false), form('Milk', 'This is wrong.', false), form('Milk', null, true), question, full, bare]) {
       stage.draw(screen, () => undefined)
       await settled()
-      assert.deepEqual(stage.seen(), words(screen))
+      assert.deepEqual(await stage.seen(), words(screen))
     }
   },
   'it tells each thing once, with the id that stands at it': async (stage) => {
@@ -115,7 +115,7 @@ export const draws: Record<string, (stage: Stage) => Promise<void>> = {
     const rests = JSON.parse(JSON.stringify(full), (key, value: unknown) => key === 'isBusy' || value) as Screen
     stage.draw(rests, (event) => void told.push(event))
     await settled()
-    assert.deepEqual(stage.seen(), words(rests))
+    assert.deepEqual(await stage.seen(), words(rests))
     for (const label of ['New to-do', 'Show more', 'Delete', 'Try again']) await stage.press(label)
     await stage.turn('Done')
     assert.deepEqual(told, [])
