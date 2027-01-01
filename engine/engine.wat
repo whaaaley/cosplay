@@ -11,7 +11,7 @@
       (i32.eqz (i32.and (i32.load (local.get $at)) (i32.xor (local.get $edit) (i32.const -1))))
       (i32.le_u (i32.load (i32.add (local.get $at) (i32.const 4))) (local.get $remove))))
 
-  ;; What stands at a list: 0 that it loads, 1 what it says, 2 that it is empty, 3 its rows.
+  ;; What stands at a list, or at one thing that was loaded, which counts as one row: 0 that it loads, 1 what it says, 2 that it is empty, 3 its rows.
   (func (export "listed") (param $has_come i32) (param $came i32) (param $rows i32) (result i32)
     (if (i32.eqz (local.get $has_come)) (then (return (i32.const 0))))
     (if (local.get $came) (then (return (i32.const 1))))
@@ -25,7 +25,7 @@
     (i32.add (local.get $does) (i32.const 2)))
 
   ;; What follows a reply. `at` is where the way of the procedure stands, 0 for load and 1 for act, with its answers behind it. `is_here` says whether the visit that sent it is still on the screen.
-  ;; Gives what is said, as a number of the kind above, and what follows: 1 to close and go on, 2 to ask for the lists again, 4 to offer the same once more.
+  ;; Gives what is said, as a number of the kind above, and what follows: 1 to close and go on, 2 to ask again for all that was loaded, 4 to offer the same once more.
   (func (export "came") (param $at i32) (param $came i32) (param $is_here i32) (result i32 i32)
     (local $is_act i32)
     (local.set $is_act (i32.load (local.get $at)))
@@ -47,4 +47,5 @@
       (then (return (i32.const 0) (select (i32.const 2) (i32.const 0) (i32.eq (local.get $came) (i32.const 32))))))
     (if (i32.eq (local.get $came) (i32.const 1)) (then (return (i32.const 1) (i32.const 2))))
     (local.get $came)
-    (select (i32.const 4) (i32.const 0) (i32.eq (local.get $came) (i32.const 32)))))
+    ;; When nobody knows, it may be stored, so what is there has to be seen too.
+    (select (i32.const 6) (i32.const 0) (i32.eq (local.get $came) (i32.const 32)))))

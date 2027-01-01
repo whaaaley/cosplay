@@ -3,6 +3,7 @@ import type { Column, Procedure, Type, Value } from './file.ts'
 
 // A row as it came: its id, its values in the order of the file, and what this person may do with it. Bit 0 of `edit` is the first field.
 export type Row = Readonly<{ id: string; values: readonly unknown[]; edit: number; remove: number }>
+// One thing that is no row is kept as a page with that alone.
 export type Page = Readonly<{ rows: readonly Row[]; next: string | null }>
 // What came back: the number that the engine takes, and what belongs to it.
 export type Reply = Readonly<{ came: number; reason: string; page: Page | null }>
@@ -11,14 +12,15 @@ export const [NOT_FOUND, REFUSED, SIGNED_OUT, ALREADY_DONE, FAILED, UNKNOWN] = [
 export const nobodyKnows: Reply = { came: UNKNOWN, reason: '', page: null }
 
 // What the names of a program stand for where something is pressed.
-export type Scope = Readonly<{ params: readonly unknown[]; row: readonly unknown[]; typed: readonly unknown[]; turned: unknown }>
+export type Scope = Readonly<{ params: readonly unknown[]; row: readonly unknown[]; typed: readonly unknown[]; turned: unknown; loaded: readonly (readonly unknown[] | null)[] }>
 
-// Without a field, the row stands for all its values, and a form can be opened with it.
-export const valueOf = ({ from, place, field }: Value, { params, row, typed, turned }: Scope): unknown => {
+// Without a field, a row or a thing stands for all its values, and a form can be opened with it.
+export const valueOf = ({ from, place, field }: Value, { params, row, typed, turned, loaded }: Scope): unknown => {
   if (from === 1) return field === null ? row : row[field]
   if (from === 2) return typed[place]
   if (from === 3) return turned
-  return field === null ? params[place] : (params[place] as readonly unknown[])[field]
+  const whole = from === 4 ? loaded[place] : params[place]
+  return field === null ? whole : (whole as readonly unknown[])[field]
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -78,7 +80,10 @@ export const replyOf = ({ gives }: Procedure, reply: unknown): Reply => {
   if (Object.hasOwn(numbers, answer)) return { came: numbers[answer], reason: '', page: null }
   if (gives.of === 'nothing') return answer === 'Done' ? { came: 0, reason: '', page: null } : nobodyKnows
   if (answer !== 'Worked') return nobodyKnows
-  if (gives.of === 'fields') return fitsAll(gives.fields, reply) ? { came: 0, reason: '', page: null } : nobodyKnows
+  if (gives.of === 'fields') {
+    const one = { id: '', values: gives.fields.map(({ name }) => reply[name]), edit: 0, remove: 0 }
+    return fitsAll(gives.fields, reply) ? { came: 0, reason: '', page: { rows: [one], next: null } } : nobodyKnows
+  }
   const page = pageOf(gives, reply)
   return page === null ? nobodyKnows : { came: 0, reason: '', page }
 }

@@ -14,7 +14,7 @@ import (
 const mark = 0x736f6389
 
 // version stands behind the mark. It changes with each change of the layout.
-const version = 1
+const version = 2
 
 // largest is how many numbers a file has at most, which makes one megabyte. engine/hooks/file.ts holds it to the same.
 const largest = 262144
@@ -34,6 +34,7 @@ const (
 	fromRow
 	fromTyped
 	fromTurned
+	fromLoaded
 )
 
 // unknown is thrown where the engine doesn't know something yet.
@@ -49,6 +50,7 @@ type packing struct {
 	// What the values of the screen or form that is written can name.
 	params []*program.Param
 	fields []*program.Field
+	loads  []*program.Load
 }
 
 // Program gives the numbers of a program, or the first thing in it that the engine doesn't know yet.

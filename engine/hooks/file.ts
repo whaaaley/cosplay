@@ -12,16 +12,16 @@ export type Button = Readonly<{ label: string; right: number; does: Does }>
 export type Switch = Readonly<{ label: string; field: number; right: number; does: Does }>
 export type Cell = Readonly<{ of: 'column'; label: string; field: number } | ({ of: 'switch' } & Switch) | ({ of: 'button' } & Button)>
 export type Items = Readonly<{ load: number; empty: string; cells: readonly Cell[] }>
-export type Thing = Readonly<({ of: 'button' } & Button) | ({ of: 'items' } & Items)>
+export type Thing = Readonly<({ of: 'button' } & Button) | ({ of: 'items' } & Items) | { of: 'text'; text: string } | { of: 'value'; value: Value }>
 export type Part = Readonly<{ text: string } | { param: number }>
 export type Screen = Readonly<{ name: string; address: readonly Part[]; heading: string; params: readonly Column[]; loads: readonly Lead[]; says: ReadonlyMap<number, string>; things: readonly Thing[] }>
-export type Field = Readonly<{ name: string; label: string; type: Type }>
+export type Field = Readonly<{ name: string; label: string; type: Type; start: Value | null }>
 export type Form = Readonly<{ name: string; heading: string; isQuestion: boolean; fields: readonly Field[]; button: Button }>
 export type File = Readonly<{ procedures: readonly Procedure[]; screens: readonly Screen[]; forms: readonly Form[] }>
 
 // The byte 137, which no text begins with, and the letters cos.
 const MARK = 0x736f6389
-const VERSION = 1
+const VERSION = 2
 // As many numbers as a file has at most. `cosplay build` holds it to the same.
 const LARGEST = 262144
 const TYPES = ['boolean', 'time', 'id', 'text'] as const
@@ -76,7 +76,12 @@ export const readFile = (bytes: ArrayBuffer): File => {
     const [label, field, right] = [text(), next(), skip(2)]
     return { of: 'switch', label, field, right, does: { kind: 0, ...lead(), next: null } }
   }
-  const thing = (): Thing => next() === 0 ? { of: 'button', ...button() } : { of: 'items', load: next(), empty: text(), cells: many(cell) }
+  const thing = (): Thing => {
+    const of = next()
+    if (of === 0) return { of: 'button', ...button() }
+    if (of === 1) return { of: 'items', load: next(), empty: text(), cells: many(cell) }
+    return of === 2 ? { of: 'text', text: text() } : { of: 'value', value: value() }
+  }
   const part = (): Part => next() === 0 ? { text: text() } : { param: next() }
   const screen = (): Screen => ({
     name: text(),
@@ -91,7 +96,7 @@ export const readFile = (bytes: ArrayBuffer): File => {
     name: text(),
     heading: text(),
     isQuestion: next() === 1,
-    fields: many(() => ({ name: text(), label: text(), type: type() })),
+    fields: many(() => ({ name: text(), label: text(), type: type(), start: next() === 0 ? null : value() })),
     button: button(),
   })
 

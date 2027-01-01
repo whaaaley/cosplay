@@ -39,7 +39,7 @@ const tries: readonly (readonly [string, string, string, string])[] = [
   ['a form stays open after it worked', drive, "if ((follows & 1) !== 0 && source.of === 'window' && window === source.window) window = null", ''],
   ['a reply closes whatever form is open', drive, "source.of === 'window' && window === source.window) window = null", "source.of === 'window') window = null"],
   ['what came of a form that was left is lost', drive, "if (source.of === 'window' && window !== source.window) says = text\n    else if", "if (source.of === 'window' && window !== source.window) return\n    if"],
-  ['a form opens with what was typed last', drive, "typed: form.fields.map(() => '')", "typed: form.fields.map((_, at) => window?.typed[at] ?? slots.values().next().value?.says ?? 'x')"],
+  ['a form opens with what was typed last', drive, "start === null ? ''", "start === null ? window?.typed[0] ?? slots.values().next().value?.says ?? 'x'"],
   ['what is typed is not kept', drive, 'typed[at] = event.text', ''],
   ['a wrong field stays wrong when one types', drive, 'wrong[at] = null', ''],
   ['what is wrong is not said', drive, 'source.window.wrong = wrong', ''],
@@ -47,13 +47,35 @@ const tries: readonly (readonly [string, string, string, string])[] = [
   ['leaving a form does nothing', drive, "if (event.kind === 'close') close()", ''],
   ['a button never rests', drive, 'slots.get(sends)?.isBusy ?? false', 'false'],
   ['a question is taken for a form', drive, 'isQuestion: form.isQuestion', 'isQuestion: false'],
+  // one thing that is loaded
+  ['what needs the thing stands there before it came', drive, 'whys[load] !== null)', 'false && load)'],
+  ['the sentence stands at all that needs the thing', drive, 'for (const load of untold) told.add(load)', ''],
+  ['a second thing that is missing isn’t said', drive, 'untold.map((load) =>', 'untold.slice(0, 1).map((load) =>'],
+  ['two that load say it twice', drive, '[...new Set(untold.map((load) => whys[load]!))]', 'untold.map((load) => whys[load]!)'],
+  ['two things wait for each other', drive, 'needsOf(thing).filter((load) => whys[load] !== null)', 'needsOf(thing).length === 0 ? [] : [...whys.keys()].filter((load) => whys[load] !== null)'],
+  ['the sentence is taken for a text', drive, "({ kind: 'says', text })", "({ kind: 'text', text })"],
+  ['a text of the program is lost', drive, "thing.of === 'text' ? thing.text :", "thing.of === 'text' ? '' :"],
+  ['a value is shown as it was typed into the program', drive, 'String(valueOf(thing.value, scope) ?? \'\')', "'note.title'"],
+  ['a form with stored values begins empty', drive, "valueOf(start, { ...nothing, params }) ?? ''", "''"],
+  ['a missing value begins a form as a word', drive, "valueOf(start, { ...nothing, params }) ?? ''", 'valueOf(start, { ...nothing, params })'],
+  ['a form begins while something is sent', drive, 'sending > 0 || ', ''],
+  ['a form begins before the new values came', drive, 'sending > 0 || from.some((at) => here!.listings[at].isAsking)', 'sending > 0'],
+  ['the screen hears only later that it asks again', drive, 'for (const listing of here?.listings ?? []) listing.isAsking = true\n    render()', 'render()'],
+  ['a form in a row minds nothing', drive, "source.of === 'row' ? [source.load] : loadsIn(args)", 'loadsIn(args)'],
+  ['each button that opens a form rests', drive, 'forms[to].fields.every(({ start }) => start === null)', 'false'],
+  ['a write of the visit before is forgotten', drive, 'visit++\n', 'visit++\n    sending = 0\n'],
+  ['only single things are asked again after a write of the visit before', drive, 'if ((follows & 2) !== 0) renew()', 'if (!isHere) here?.listings.forEach((one, at) => { if (procedures[here!.screen.loads[at].to].gives.of === \'fields\') void load(at) })\n    else if ((follows & 2) !== 0) renew()'],
+  ['a form begins with old values when nobody knows', drive, 'if ((follows & 2) !== 0) renew()', 'if (follows === 6) { render(); again() }\n    else if ((follows & 2) !== 0) renew()'],
+  ['a button forgets what it takes along then', drive, '...thing.does.args, ...(thing.does.next?.args ?? [])', '...[]'],
+  ['one thing is taken whatever it holds', values, 'return fitsAll(gives.fields, reply) ? { came: 0', 'return true ? { came: 0'],
+  ['nothing is asked again when nobody knows', wat, '(select (i32.const 6)', '(select (i32.const 4)'],
   // another login, another address
   ['another login keeps what stands there', drive, 'who = next\n      begin()', 'who = next'],
   ['the same login begins anew', drive, 'hasStopped || next === who', 'hasStopped'],
   ['ids are the same for the next login', drive, 'visit++', 'visit = 1'],
   ['a form stays open at another address', drive, 'window = null\n    here = null', 'here = null'],
   ['a write of the visit before is said to this one', drive, 'const isHere = visit === sentIn', 'const isHere = true'],
-  ['the list isn’t asked again after a write of the visit before', drive, 'if ((follows & 2) !== 0) again()', 'if (isHere && (follows & 2) !== 0) again()'],
+  ['the list isn’t asked again after a write of the visit before', drive, 'if ((follows & 2) !== 0) renew()', 'if (isHere && (follows & 2) !== 0) renew()'],
   ['what stands behind an address counts', drive, "address.replace(/[?#].*$/s, '')", 'address'],
   ['an address is not decoded', drive, 'safe(() => decodeURIComponent(part)).data', 'part'],
   ['an address may go on behind its end', drive, '`^${pattern}$`', '`^${pattern}`'],
@@ -87,7 +109,6 @@ const tries: readonly (readonly [string, string, string, string])[] = [
   ['the rows name the fields by the wrong bit', values, '1 << at', '1 << at + 1'],
   ['a row can always be removed', values, 'remove: Number(remove)', 'remove: 1'],
   ['a second try need not say its rows', values, "if (answer === 'AlreadyDone' && !areRows(reply.rows)) return nobodyKnows", ''],
-  ['what a write gives is not held against its type', values, "fitsAll(gives.fields, reply) ? { came: 0", 'true ? { came: 0'],
   // the engine
   ['every button is there for everyone', wat, '(i32.eqz (i32.and (i32.load (local.get $at)) (i32.xor (local.get $edit) (i32.const -1))))', '(i32.const 1)'],
   ['whoever can edit can remove', wat, '(i32.le_u (i32.load (i32.add (local.get $at) (i32.const 4))) (local.get $remove))', '(i32.const 1)'],
@@ -96,8 +117,8 @@ const tries: readonly (readonly [string, string, string, string])[] = [
   ['no list is ever empty', wat, '(select (i32.const 3) (i32.const 2) (local.get $rows))', '(i32.const 3)'],
   ['an answer the contract lacks is taken', wat, '(then (local.set $came (i32.const 32)))', '(then (nop))'],
   ['what was done by an earlier try is an error', wat, '(i32.and (local.get $came) (i32.const 55))', '(local.get $came)'],
-  ['nobody can try again', wat, '(select (i32.const 4) (i32.const 0) (i32.eq (local.get $came) (i32.const 32)))', '(i32.const 0)'],
-  ['what surely failed is offered again', wat, '(select (i32.const 4) (i32.const 0) (i32.eq (local.get $came) (i32.const 32)))', '(i32.const 4)'],
+  ['nobody can try again', wat, '(select (i32.const 6) (i32.const 0) (i32.eq (local.get $came) (i32.const 32)))', '(i32.const 0)'],
+  ['what surely failed is offered again', wat, '(select (i32.const 6) (i32.const 0) (i32.eq (local.get $came) (i32.const 32)))', '(i32.const 4)'],
   ['a gone row leaves the list as it is', wat, '(then (return (i32.const 1) (i32.const 2)))', '(then (return (i32.const 1) (i32.const 0)))'],
   // the file
   ['a file of another tool is read', file, 'if (next() !== MARK)', 'if (next() === -1)'],
@@ -107,7 +128,7 @@ const tries: readonly (readonly [string, string, string, string])[] = [
   ['every sentence of a program is for the same answer', screens, 'answers[on.Answer.Text]', '1'],
   ['each list shows the first load', screens, 'uint32(slices.Index(screen.Loads, one.Load))', '0'],
   ['empty says nothing', screens, 'text(empty), cells', 'text(""), cells'],
-  ['a column shows the first field', screens, 'text(cell.Column.Label.Text), []uint32{p.fieldAt(cell.Column.Field, rows)}', 'text(cell.Column.Label.Text), []uint32{0}'],
+  ['a column shows the first field', screens, 'text(cell.Column.Label.Text), []uint32{p.fieldAt(cell.Column.Field, rows.Rows.Fields)}', 'text(cell.Column.Label.Text), []uint32{0}'],
   ['a question is packed as a form', presses, 'question = 1', 'question = 0'],
   ['no button asks for a right', presses, 'fields |= 1 << at', 'fields |= 0'],
   ['no button asks whether a row can be removed', presses, 'removes = 1', 'removes = 0'],
@@ -115,6 +136,12 @@ const tries: readonly (readonly [string, string, string, string])[] = [
   ['every button opens the first form', presses, 'at = slices.Index(p.forms, one.Form)', 'at = 0'],
   ['every button leads to the first screen', presses, 'at = slices.Index(p.screens, one.Screen)', 'at = 0'],
   ['each value is the first that was typed', presses, '[]uint32{fromTyped, uint32(at), 0}', '[]uint32{fromTyped, uint32(at) & 0, 0}'],
+  ['each field begins with nothing', presses, 'if field.Start != nil {', 'if false {'],
+  ['each loaded value is of the first load', presses, '[]uint32{fromLoaded, uint32(at), ', '[]uint32{fromLoaded, uint32(at) & 0, '],
+  ['any value may stand in a paragraph', screens, 'if kind.Kind != "text" {', 'if false {'],
+  ['a loaded value in a row is let through', presses, 'if rows != nil {\n\t\t\tp.stop', 'if false {\n\t\t\tp.stop'],
+  ['a load that gives nothing is let through', screens, 'len(load.Ask.Procedure.Gives) == 0', 'false'],
+  ['a file is of the version before', packed, 'const version = 2', 'const version = 1'],
   ['no answer stands in the contract', procedures, 'bits |= answers[answer]', 'bits |= answers[answer] & 0'],
   ['each procedure is a load', procedures, 'return 1', 'return 0'],
   ['nothing can be missing', procedures, '*one.Item, 1', '*one.Item, 0'],
@@ -156,7 +183,7 @@ const noticed = async (path: string, old: string, other: string): Promise<{ by: 
     }
     const by: string[] = []
     if (path.endsWith('.go')) {
-      for (const [from, to] of [['docs/examples/todo', 'todo'], ['testdata/engine/forms', 'forms']]) {
+      for (const [from, to] of [['docs/examples/todo', 'todo'], ['testdata/engine/forms', 'forms'], ['testdata/engine/note', 'note']]) {
         const made = await run(folder, 'go', 'run', '.', 'build', from, `engine/build/${to}.program`)
         if (made.status !== 0) return { by: [], broke: made.said }
       }

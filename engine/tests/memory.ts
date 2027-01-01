@@ -1,4 +1,4 @@
-// A tool in memory for each hook, a back end for the to-do app behind them, and a person who reads the screen and presses what stands there.
+// A tool in memory for each hook, back ends for the to-do app and for notes behind them, and a person who reads the screen and presses what stands there.
 import type { Act, Button, Cell, Event, Hooks, List, Load, Row, Screen, Switch, Window } from '../hooks/interface.ts'
 
 type Todo = { id: string; inside: string; title: string; finished: boolean; note?: string | null }
@@ -9,17 +9,49 @@ type Trouble = { lost: true } | { failed: true } | { reply: unknown }
 const LIMIT = 100
 const MAY: Record<string, boolean> = { mia: true, ana: true, ben: false }
 
-// The back end of the to-do app. mia owns the lists, ana may edit them, and ben may read them.
-export const backEnd = () => {
-  const todos: Todo[] = []
+// What every back end here has: who is signed in, what was asked, and what goes wrong. `answer` says what comes back to somebody who is signed in.
+const desk = (answer: (request: Load | Act, login: string) => unknown) => {
   const asked: Asked[] = []
-  const done = new Set<string>()
   const troubles = new Map<string, Trouble>()
   const held = new Map<string, Promise<void>>()
   const state: { login: string | null } = { login: 'mia' }
 
-  const list = (input: Load['input'], after: string | null, isFinished: boolean) => {
-    const may = MAY[state.login ?? '']
+  const reply = async (request: Load | Act): Promise<unknown> => {
+    const { procedure, input } = request
+    const number = 'number' in request ? { number: request.number } : request.after === null ? {} : { after: request.after }
+    asked.push({ procedure, login: state.login, input, ...number })
+    const [trouble, waits] = [troubles.get(procedure), held.get(procedure)]
+    troubles.delete(procedure)
+    held.delete(procedure)
+    if (trouble && 'failed' in trouble) return { answer: 'Failed' }
+    const made = trouble && 'reply' in trouble ? trouble.reply : state.login === null ? { answer: 'SignedOut' } : answer(request, state.login)
+    await waits
+    if (trouble && 'lost' in trouble) throw new TypeError('the connection broke')
+    return made
+  }
+
+  return {
+    asked,
+    reply,
+    signIn: (login: string | null): void => { state.login = login },
+    trouble: (procedure: string, kind: Trouble): void => { troubles.set(procedure, kind) },
+    // Keeps the next reply of a procedure back until what it gives is called.
+    hold: (procedure: string): (() => void) => {
+      const { promise, resolve } = Promise.withResolvers<void>()
+      held.set(procedure, promise)
+      return resolve
+    },
+    of: (procedure: string): Asked[] => asked.filter((one) => one.procedure === procedure),
+  }
+}
+
+// The back end of the to-do app. mia owns the lists, ana may edit them, and ben may read them.
+export const backEnd = () => {
+  const todos: Todo[] = []
+  const done = new Set<string>()
+
+  const list = (input: Load['input'], after: string | null, isFinished: boolean, login: string) => {
+    const may = MAY[login]
     const all = todos.filter((todo) => may !== undefined && todo.inside === input.inside && (todo.finished || !isFinished))
     const start = after === null ? 0 : all.findIndex((todo) => todo.id === after) + 1
     const page = all.slice(start, start + LIMIT)
@@ -32,8 +64,8 @@ export const backEnd = () => {
   }
 
   // One request number writes once, as roleplay promises it.
-  const write = (procedure: string, input: Act['input'], number: string) => {
-    if (!MAY[state.login ?? '']) return { answer: 'Refused', reason: 'You can only read this.' }
+  const write = (procedure: string, input: Act['input'], number: string, login: string) => {
+    if (!MAY[login]) return { answer: 'Refused', reason: 'You can only read this.' }
     if (done.has(number)) return { answer: 'AlreadyDone', rows: [] }
     done.add(number)
     if (procedure === 'addTodo') {
@@ -52,39 +84,39 @@ export const backEnd = () => {
     return { answer: 'Done' }
   }
 
-  const reply = async (request: Load | Act): Promise<unknown> => {
-    const { procedure, input } = request
-    const number = 'number' in request ? { number: request.number } : request.after === null ? {} : { after: request.after }
-    asked.push({ procedure, login: state.login, input, ...number })
-    const [trouble, waits] = [troubles.get(procedure), held.get(procedure)]
-    troubles.delete(procedure)
-    held.delete(procedure)
-    if (trouble && 'failed' in trouble) return { answer: 'Failed' }
-    const made = trouble && 'reply' in trouble ? trouble.reply
-      : state.login === null ? { answer: 'SignedOut' }
-      : 'number' in request ? write(procedure, input, request.number) : list(input, request.after, procedure === 'listFinished')
-    await waits
-    if (trouble && 'lost' in trouble) throw new TypeError('the connection broke')
-    return made
+  return {
+    ...desk((request, login) => 'number' in request ? write(request.procedure, request.input, request.number, login) : list(request.input, request.after, request.procedure === 'listFinished', login)),
+    todos,
+    put: (...titles: string[]): void => { for (const title of titles) todos.push({ id: `id-${title}`, inside: 'chores', title, finished: false }) },
+  }
+}
+
+type Note = { id: string; title: string; remark: string | null }
+
+// The back end of testdata/engine/note. All notes are mia's, and nobody else finds one.
+export const notebook = () => {
+  const notes: Note[] = []
+  const can = { edit: ['title'], remove: false }
+
+  const load = (procedure: string, found: Note | undefined): unknown => {
+    if (procedure === 'listNotes') return { answer: 'Worked', rows: notes.map(({ id, title }) => ({ id, title, can })), next: null }
+    if (found === undefined) return { answer: 'NotFound' }
+    return procedure === 'getAuthor' ? { answer: 'Worked', name: 'Mia' } : { answer: 'Worked', ...found }
   }
 
   return {
-    todos,
-    asked,
-    reply,
-    signIn: (login: string | null): void => { state.login = login },
-    put: (...titles: string[]): void => { for (const title of titles) todos.push({ id: `id-${title}`, inside: 'chores', title, finished: false }) },
-    trouble: (procedure: string, kind: Trouble): void => { troubles.set(procedure, kind) },
-    // Keeps the next reply of a procedure back until what it gives is called.
-    hold: (procedure: string): (() => void) => {
-      const { promise, resolve } = Promise.withResolvers<void>()
-      held.set(procedure, promise)
-      return resolve
-    },
-    of: (procedure: string): Asked[] => asked.filter((one) => one.procedure === procedure),
+    ...desk(({ procedure, input, ...rest }, login) => {
+      const found = login === 'mia' ? notes.find((one) => one.id === input.id) : undefined
+      if (!('number' in rest)) return load(procedure, found)
+      if (found === undefined) return { answer: 'NotFound' }
+      if (typeof input.newTitle === 'string') found.title = input.newTitle
+      if (procedure === 'updateNote') found.remark = input.newRemark as string | null
+      return { answer: 'Done' }
+    }),
+    notes,
+    put: (...titles: string[]): void => { for (const title of titles) notes.push({ id: `id-${title}`, title, remark: null }) },
   }
 }
-export type BackEnd = ReturnType<typeof backEnd>
 
 // The addresses somebody was at, as a browser keeps them.
 export const history = (first: string) => {
@@ -122,7 +154,7 @@ export const person = () => {
   const buttons = (): Button[] => {
     const { says, things, window } = screen()
     const again = [says?.again, ...(window ? [window.button, window.cancel, window.says?.again] : [])]
-    const inThings = things.flatMap((thing) => thing.kind === 'button' ? [thing] : [thing.more, thing.says?.again])
+    const inThings = things.flatMap((thing) => thing.kind === 'button' ? [thing] : thing.kind === 'list' ? [thing.more, thing.says?.again] : [])
     return [...again, ...inThings].filter((one) => one !== null && one !== undefined)
   }
   const named = <T extends Button | Switch>(all: readonly (Cell | null | undefined)[], kind: T['kind'], label: string): T => {
@@ -143,9 +175,12 @@ export const person = () => {
     row,
     window,
     titles: (at = 0): string[] => list(at).rows.map(titleOf),
+    // All that stands on the screen in words, from top to bottom, but for the lists.
+    reads: (): string[] => screen().things.flatMap((thing) => thing.kind === 'list' ? [] : thing.kind === 'button' ? [`[${thing.label}]`] : thing.kind === 'says' ? [`(${thing.text})`] : [thing.text]),
     button: (label: string): Button => named<Button>(buttons(), 'button', label),
     press: (label: string): void => press(named<Button>(buttons(), 'button', label)),
     pressIn: (title: string, label: string): void => press(inRow(title, 'button', label) as Button),
+    buttonIn: (title: string, label: string): Button => inRow(title, 'button', label) as Button,
     switchIn: (title: string): Switch => inRow(title, 'switch', 'Done') as Switch,
     turn: (title: string): void => {
       const one = inRow(title, 'switch', 'Done') as Switch

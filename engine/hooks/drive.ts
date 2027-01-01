@@ -1,7 +1,7 @@
 // Carries what the engine decides to the hooks, and their answers back. It knows no program: all it needs stands in the file.
 // It keeps what was loaded, typed and opened, and what of it stands on the screen is for the engine to say.
-import { type Button, type Cell, type Does, type Form, type Lead, type Procedure, readFile, type Screen, type Thing } from './file.ts'
-import type { Button as SeenButton, Cell as SeenCell, Event, Hooks, List, Row as SeenRow, Said, Screen as Seen, Window as SeenWindow } from './interface.ts'
+import { type Button, type Cell, type Does, type Form, type Lead, type Procedure, readFile, type Screen, type Thing, type Value } from './file.ts'
+import type { Button as SeenButton, Cell as SeenCell, Event, Hooks, List, Row as SeenRow, Said, Says, Screen as Seen, Text, Window as SeenWindow } from './interface.ts'
 import { safe, safeAsync } from './safe.ts'
 import { FAILED, fits, measured, nobodyKnows, NOT_FOUND, type Page, REFUSED, type Reply, replyOf, type Row, type Scope, SIGNED_OUT, valueOf } from './values.ts'
 
@@ -25,8 +25,8 @@ const UNSURE = 'We don’t know whether this worked.'
 
 const PAGE = 65536
 
-// What was loaded for one `load`. `turn` counts how often it was asked, so that only the newest reply counts.
-type Listing = { turn: number; hasCome: boolean; says: string | null; pages: Page[]; isMore: boolean; note: string | null }
+// What was loaded for one `load`: rows, or one thing. `turn` counts how often it was asked, so that only the newest reply counts, and until that came it `isAsking`.
+type Listing = { turn: number; isAsking: boolean; hasCome: boolean; says: string | null; pages: Page[]; isMore: boolean; note: string | null }
 type Opened = { id: string; form: Form; params: readonly unknown[]; typed: string[]; wrong: (string | null)[] }
 // Where a press came from, which is where the answer to it is said.
 type Source = Readonly<{ of: 'screen' } | { of: 'window'; window: Opened } | { of: 'row'; load: number; row: string }>
@@ -36,7 +36,14 @@ type Slot = { owner: string; isBusy: boolean; says: string | null; again: Messag
 
 const inputOf = ({ inputs }: Procedure, { args }: Pick<Does, 'args'>, scope: Scope): Record<string, unknown> => Object.fromEntries(inputs.map(({ name }, at) => [name, valueOf(args[at], scope)]))
 
-const nothing: Scope = { params: [], row: [], typed: [], turned: null }
+const nothing: Scope = { params: [], row: [], typed: [], turned: null, loaded: [] }
+
+// The places of what was loaded among these values.
+const loadsIn = (values: readonly Value[]): number[] => values.flatMap(({ from, place }) => from === 4 ? [place] : [])
+const needsOf = (thing: Thing): number[] => {
+  if (thing.of === 'button') return loadsIn([...thing.does.args, ...(thing.does.next?.args ?? [])])
+  return thing.of === 'value' ? loadsIn([thing.value]) : []
+}
 
 // The address without what stands behind it, and its parts.
 const pathOf = (address: string): string => address.replace(/[?#].*$/s, '')
@@ -71,6 +78,8 @@ export const start = (module: WebAssembly.Module, bytes: ArrayBuffer, hooks: Hoo
   let slots = new Map<string, Slot>()
   let actions = new Map<string, (event: Event) => void>()
   let hasStopped = false
+  // How many requests to write are under way, those of an earlier visit too.
+  let sending = 0
 
   const slotOf = (id: string, owner: string): Slot => {
     const found = slots.get(id)
@@ -116,14 +125,14 @@ export const start = (module: WebAssembly.Module, bytes: ArrayBuffer, hooks: Hoo
       const got = await page(screen.loads[at], after)
       if (isOld()) return
       if (got.page === null) {
-        Object.assign(listing, { hasCome: true, says: got.says, pages: [], isMore: false })
+        Object.assign(listing, { isAsking: false, hasCome: true, says: got.says, pages: [], isMore: false })
         return render()
       }
       pages.push(got.page)
       after = got.page.next
       if (after === null) break
     }
-    Object.assign(listing, { hasCome: true, says: null, pages, isMore: false })
+    Object.assign(listing, { isAsking: false, hasCome: true, says: null, pages, isMore: false })
     // The rows say now what a switch was turned to.
     for (const slot of slots.values()) if (!slot.isBusy) slot.turned = null
     render()
@@ -147,6 +156,13 @@ export const start = (module: WebAssembly.Module, bytes: ArrayBuffer, hooks: Hoo
 
   const again = (): void => here?.listings.forEach((_, at) => void load(at))
 
+  // All that was loaded may be old now. The screen knows it before anybody can press something.
+  const renew = (): void => {
+    for (const listing of here?.listings ?? []) listing.isAsking = true
+    render()
+    again()
+  }
+
   const say = (text: string | null, retry: Message | null, source: Source, slot: Slot): void => {
     if (source.of === 'window' && window !== source.window) says = text
     else if (source.of === 'row' && text === GONE) here!.listings[source.load].note = text
@@ -162,9 +178,11 @@ export const start = (module: WebAssembly.Module, bytes: ArrayBuffer, hooks: Hoo
     const slot = slotOf(message.slot, source.of === 'row' ? source.row : source.of === 'window' ? source.window.id : '')
     quiet(slot.owner)
     Object.assign(slot, { isBusy: true, turned: message.turned })
+    sending++
     render()
     const sentIn = visit
     const got = await reply(procedure, () => hooks.act({ domain: procedure.domain, procedure: procedure.name, input, number }))
+    sending--
     if (hasStopped) return
     const isHere = visit === sentIn
     const [said, follows] = engine.came(procedure.way, got.came, Number(isHere))
@@ -173,9 +191,9 @@ export const start = (module: WebAssembly.Module, bytes: ArrayBuffer, hooks: Hoo
       if (said !== 0) slot.turned = null
       say(wordsOf(said, procedure, got, false), (follows & 4) !== 0 ? message : null, source, slot)
       if ((follows & 1) !== 0 && source.of === 'window' && window === source.window) window = null
-      render()
     }
-    if ((follows & 2) !== 0) again()
+    if ((follows & 2) !== 0) renew()
+    else render()
     if ((follows & 1) !== 0 && next !== null) open(next)
   }
 
@@ -197,8 +215,17 @@ export const start = (module: WebAssembly.Module, bytes: ArrayBuffer, hooks: Hoo
     render()
   }
 
+  // A form that begins with stored values may not begin with old ones, or whoever saves it undoes what was just stored.
+  const isOld = ({ kind, to, args }: Does, source: Source): boolean => {
+    if (kind !== 1 || forms[to].fields.every(({ start }) => start === null)) return false
+    const from = source.of === 'row' ? [source.load] : loadsIn(args)
+    return sending > 0 || from.some((at) => here!.listings[at].isAsking)
+  }
+
+  const isResting = (id: string, does: Does, source: Source): boolean => (slots.get(id)?.isBusy ?? false) || isOld(does, source)
+
   const press = (id: string, does: Does, scope: Scope, source: Source, wrong: (string | null)[] = []): void => {
-    const what = engine.pressed(does.kind, Number(slots.get(id)?.isBusy ?? false), Number(wrong.every((one) => one === null)))
+    const what = engine.pressed(does.kind, Number(isResting(id, does, source)), Number(wrong.every((one) => one === null)))
     if (what === 1 && source.of === 'window') {
       source.window.wrong = wrong
       render()
@@ -211,7 +238,9 @@ export const start = (module: WebAssembly.Module, bytes: ArrayBuffer, hooks: Hoo
     if (what === 3) {
       quiet('')
       const form = forms[does.to]
-      window = { id: `${visit}/w${++windows}`, form, params: does.args.map((arg) => valueOf(arg, scope)), typed: form.fields.map(() => ''), wrong: [] }
+      const params = does.args.map((arg) => valueOf(arg, scope))
+      const typed = form.fields.map(({ start }) => start === null ? '' : String(valueOf(start, { ...nothing, params }) ?? ''))
+      window = { id: `${visit}/w${++windows}`, form, params, typed, wrong: [] }
       render()
     }
     if (what === 4) open(addressOf({ to: does.to, args: does.args }, scope))
@@ -229,7 +258,7 @@ export const start = (module: WebAssembly.Module, bytes: ArrayBuffer, hooks: Hoo
     return { kind: 'button', id, label, isBusy }
   }
 
-  const doing = (id: string, { label, does }: Button, scope: Scope, source: Source): SeenButton => button(id, label, slots.get(id)?.isBusy ?? false, () => press(id, does, scope, source))
+  const doing = (id: string, { label, does }: Button, scope: Scope, source: Source): SeenButton => button(id, label, isResting(id, does, source), () => press(id, does, scope, source))
 
   const said = (text: string | null, id: string, retry: Message | null): Said | null => text === null ? null : { text, again: retry && button(`${id}/again`, 'Try again', false, () => void send(retry)) }
 
@@ -300,9 +329,22 @@ export const start = (module: WebAssembly.Module, bytes: ArrayBuffer, hooks: Hoo
   const seen = (): Seen => {
     if (here === null) return { heading: '', says: { text: NO_PAGE, again: null }, things: [], window: null }
     const { screen, params } = here
-    const things = screen.things.map((thing, at) => {
+    // One thing that was loaded counts as one row.
+    const whys = here.listings.map(({ hasCome, says: why }) => [LOADING, why ?? '', '', null][engine.listed(Number(hasCome), Number(why !== null), 1)])
+    const scope = { ...nothing, params, loaded: here.listings.map(({ pages }) => pages.at(0)?.rows.at(0)?.values ?? null) }
+    const told = new Set<number>()
+    const things = screen.things.flatMap((thing, at): (SeenButton | List | Text | Says)[] => {
       const id = `${visit}/${at}`
-      return thing.of === 'items' ? items(id, thing) : doing(id, thing, { ...nothing, params }, { of: 'screen' })
+      const missing = needsOf(thing).filter((load) => whys[load] !== null)
+      if (missing.length > 0) {
+        // Each says it once, where the first that needs it would be. Two that load at one place say so together.
+        const untold = missing.filter((load) => !told.has(load))
+        for (const load of untold) told.add(load)
+        return [...new Set(untold.map((load) => whys[load]!))].map((text) => ({ kind: 'says', text }))
+      }
+      if (thing.of === 'items') return [items(id, thing)]
+      if (thing.of === 'button') return [doing(id, thing, scope, { of: 'screen' })]
+      return [{ kind: 'text', text: thing.of === 'text' ? thing.text : String(valueOf(thing.value, scope) ?? '') }]
     })
     return { heading: screen.heading, says: said(says, String(visit), saidOf('')?.again ?? null), things, window: window && windowOf(window) }
   }
@@ -328,7 +370,7 @@ export const start = (module: WebAssembly.Module, bytes: ArrayBuffer, hooks: Hoo
     for (const screen of screens) {
       const params = paramsOf(screen, path ?? '')
       if (params === null) continue
-      here = { screen, params, listings: screen.loads.map(() => ({ turn: 0, hasCome: false, says: null, pages: [], isMore: false, note: null })) }
+      here = { screen, params, listings: screen.loads.map(() => ({ turn: 0, isAsking: true, hasCome: false, says: null, pages: [], isMore: false, note: null })) }
       break
     }
     render()

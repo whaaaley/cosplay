@@ -8,7 +8,7 @@ import (
 )
 
 func (p *packing) form(one *program.Form) []uint32 {
-	p.params, p.fields = one.Params, one.Fields
+	p.params, p.fields, p.loads = one.Params, one.Fields, nil
 	if len(one.Loads) > 0 {
 		p.stop(one.Loads[0].Place, "a load in a form")
 	}
@@ -20,9 +20,6 @@ func (p *packing) form(one *program.Form) []uint32 {
 		if field.Among != nil {
 			p.stop(field.Place, "among")
 		}
-		if field.Start != nil {
-			p.stop(field.StartPlace, "what a field begins with")
-		}
 		kind := field.Type
 		if kind.Kind == "optional" {
 			kind = *kind.Item
@@ -30,7 +27,11 @@ func (p *packing) form(one *program.Form) []uint32 {
 		if kind.Kind != "text" {
 			p.stop(field.Place, "a field for the type "+kind.Kind)
 		}
-		return slices.Concat(text(field.Field.Text), text(field.Label.Text), p.kind(field.Type, field.Field.Text))
+		start := []uint32{0}
+		if field.Start != nil {
+			start = append([]uint32{1}, p.value(field.Start, nil)...)
+		}
+		return slices.Concat(text(field.Field.Text), text(field.Label.Text), p.kind(field.Type, field.Field.Text), start)
 	})
 	var question uint32
 	if one.IsQuestion {
@@ -75,7 +76,7 @@ func right(asked, rows *program.Procedure) []uint32 {
 	var fields, removes uint32
 	for _, edit := range asked.Edits {
 		for _, name := range edit.Fields {
-			if at := placeIn(rows, name); edit.Table == rows.Rows.Of && at >= 0 {
+			if at := placeIn(rows.Rows.Fields, name); edit.Table == rows.Rows.Of && at >= 0 {
 				fields |= 1 << at
 			}
 		}
@@ -86,38 +87,54 @@ func right(asked, rows *program.Procedure) []uint32 {
 	return []uint32{fields, removes}
 }
 
-func placeIn(rows *program.Procedure, name string) int {
-	return slices.IndexFunc(rows.Rows.Fields, func(field contract.Field) bool { return field.Name == name })
+func placeIn(fields []contract.Field, name string) int {
+	return slices.IndexFunc(fields, func(field contract.Field) bool { return field.Name == name })
 }
 
 // values writes what is handed over. Rows gives the row that a press stands in, if it stands in one.
 func (p *packing) values(all []*program.Value, rows *program.Procedure) []uint32 {
-	return many(all, func(one *program.Value) []uint32 {
-		switch one.From {
-		case program.FromParam:
-			at := slices.IndexFunc(p.params, func(param *program.Param) bool { return param.Name.Text == one.Name.Text })
-			return []uint32{fromParam, uint32(at), p.deeper(one, p.params[at].Row)}
-		case program.FromItem:
-			return []uint32{fromRow, 0, p.deeper(one, rows)}
-		case program.FromField:
-			at := slices.IndexFunc(p.fields, func(field *program.Field) bool { return field.Field.Text == one.Name.Text })
-			return []uint32{fromTyped, uint32(at), 0}
-		case program.FromNew:
-			return []uint32{fromTurned, 0, 0}
-		case program.FromAnswer, program.FromList:
-		}
-		p.stop(one.Name.Place, "a value of what was loaded, as "+one.String()+",")
-		return nil
-	})
+	return many(all, func(one *program.Value) []uint32 { return p.value(one, rows) })
 }
 
-// deeper gives one more than the place of a field in the row that a name stands for, and 0 for the name alone.
-func (p *packing) deeper(one *program.Value, rows *program.Procedure) uint32 {
+func (p *packing) value(one *program.Value, rows *program.Procedure) []uint32 {
+	switch one.From {
+	case program.FromParam:
+		at := slices.IndexFunc(p.params, func(param *program.Param) bool { return param.Name.Text == one.Name.Text })
+		if p.params[at].Answer != nil {
+			return []uint32{fromParam, uint32(at), p.deeper(one, p.params[at].Answer.Gives)}
+		}
+		return []uint32{fromParam, uint32(at), p.deeper(one, fieldsOf(p.params[at].Row))}
+	case program.FromItem:
+		return []uint32{fromRow, 0, p.deeper(one, fieldsOf(rows))}
+	case program.FromField:
+		at := slices.IndexFunc(p.fields, func(field *program.Field) bool { return field.Field.Text == one.Name.Text })
+		return []uint32{fromTyped, uint32(at), 0}
+	case program.FromNew:
+		return []uint32{fromTurned, 0, 0}
+	case program.FromAnswer:
+		if rows != nil {
+			p.stop(one.Name.Place, "a loaded value in a row, as "+one.String()+",")
+		}
+		at := slices.IndexFunc(p.loads, func(load *program.Load) bool { return load.Name.Text == one.Name.Text })
+		return []uint32{fromLoaded, uint32(at), p.deeper(one, p.loads[at].Ask.Procedure.Gives)}
+	case program.FromList:
+	}
+	p.stop(one.Name.Place, "a list as a value, as "+one.String()+",")
+	return nil
+}
+
+// fieldsOf gives the fields of a row, and none for what is no row.
+func fieldsOf(rows *program.Procedure) []contract.Field {
+	if rows == nil {
+		return nil
+	}
+	return rows.Rows.Fields
+}
+
+// deeper gives one more than the place of a field in what a name stands for, and 0 for the name alone.
+func (p *packing) deeper(one *program.Value, fields []contract.Field) uint32 {
 	if one.Field.Text == "" {
 		return 0
 	}
-	if rows == nil {
-		p.stop(one.Name.Place, "a field of a whole answer, as "+one.String()+",")
-	}
-	return p.fieldAt(one.Field, rows) + 1
+	return p.fieldAt(one.Field, fields) + 1
 }

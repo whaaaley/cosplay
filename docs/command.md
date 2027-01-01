@@ -21,7 +21,7 @@ todos.cos:22:20: addTodo also needs title: text(1 to 200)
 2 problems in 1 file
 ```
 
-When all is right, `check` says `2 files, no problems`, and `build` says `wrote 517 numbers into todo.program`.
+When all is right, `check` says `2 files, no problems`, and `build` says `wrote 518 numbers into todo.program`.
 
 A program without any screen is a mistake too: `app.cos:1:1: this program has no screen, so there is nothing to show`. It comes when `.cos` files are there and none of them has a screen, such as when the file with the screen was forgotten. Without an `app.cos` it names the first file there is. A folder without any `.cos` file holds no program, which ends with 2.
 

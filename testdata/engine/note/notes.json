@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "procedures": {
+    "getNote": {
+      "asks": "load",
+      "input": [
+        {
+          "name": "id",
+          "type": {
+            "id": "Note"
+          }
+        }
+      ],
+      "gives": {
+        "id": {
+          "id": "Note"
+        },
+        "title": {
+          "text": [
+            1,
+            200
+          ]
+        },
+        "remark": {
+          "optional": {
+            "text": [
+              1,
+              200
+            ]
+          }
+        }
+      },
+      "answers": [
+        "NotFound",
+        "SignedOut"
+      ],
+      "fails": "Failed to get the note."
+    },
+    "getAuthor": {
+      "asks": "load",
+      "input": [
+        {
+          "name": "id",
+          "type": {
+            "id": "Note"
+          }
+        }
+      ],
+      "gives": {
+        "name": {
+          "text": [
+            1,
+            200
+          ]
+        }
+      },
+      "answers": [
+        "NotFound",
+        "SignedOut"
+      ],
+      "fails": "Failed to get the author."
+    },
+    "listNotes": {
+      "asks": "load",
+      "input": [],
+      "rows": {
+        "of": "Note",
+        "limit": 100,
+        "fields": {
+          "id": {
+            "id": "Note"
+          },
+          "title": {
+            "text": [
+              1,
+              200
+            ]
+          }
+        }
+      },
+      "answers": [
+        "SignedOut"
+      ],
+      "fails": "Failed to list the notes."
+    },
+    "updateNote": {
+      "asks": "act",
+      "input": [
+        {
+          "name": "id",
+          "type": {
+            "id": "Note"
+          }
+        },
+        {
+          "name": "newTitle",
+          "type": {
+            "text": [
+              1,
+              200
+            ]
+          }
+        },
+        {
+          "name": "newRemark",
+          "type": {
+            "optional": {
+              "text": [
+                1,
+                200
+              ]
+            }
+          }
+        }
+      ],
+      "edits": {
+        "Note": [
+          "title",
+          "remark"
+        ]
+      },
+      "answers": [
+        "NotFound",
+        "SignedOut"
+      ],
+      "fails": "Failed to save the note."
+    },
+    "renameNote": {
+      "asks": "act",
+      "input": [
+        {
+          "name": "id",
+          "type": {
+            "id": "Note"
+          }
+        },
+        {
+          "name": "newTitle",
+          "type": {
+            "text": [
+              1,
+              200
+            ]
+          }
+        }
+      ],
+      "edits": {
+        "Note": [
+          "title"
+        ]
+      },
+      "answers": [
+        "NotFound",
+        "SignedOut"
+      ],
+      "fails": "Failed to rename the note."
+    },
+    "hideNote": {
+      "asks": "act",
+      "input": [
+        {
+          "name": "id",
+          "type": {
+            "id": "Note"
+          }
+        }
+      ],
+      "edits": {
+        "Note": [
+          "hidden"
+        ]
+      },
+      "answers": [
+        "NotFound",
+        "SignedOut"
+      ],
+      "fails": "Failed to hide the note."
+    },
+    "signNote": {
+      "asks": "act",
+      "input": [
+        {
+          "name": "id",
+          "type": {
+            "id": "Note"
+          }
+        },
+        {
+          "name": "name",
+          "type": {
+            "text": [
+              1,
+              200
+            ]
+          }
+        }
+      ],
+      "answers": [
+        "NotFound",
+        "SignedOut"
+      ],
+      "edits": {
+        "Note": [
+          "signed"
+        ]
+      },
+      "fails": "Failed to sign the note."
+    }
+  }
+}

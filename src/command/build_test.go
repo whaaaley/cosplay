@@ -40,8 +40,8 @@ func TestBuildWritesTheFile(t *testing.T) {
 		t.Errorf("got %q, want %q", out, want)
 	}
 	numbers := packed(t, example)
-	if numbers[0] != 0x736f6389 || numbers[1] != 1 || numbers[2] != 4 {
-		t.Errorf("it begins with %v, and not with the mark, version 1 and four procedures", numbers[:3])
+	if numbers[0] != 0x736f6389 || numbers[1] != 2 || numbers[2] != 4 {
+		t.Errorf("it begins with %v, and not with the mark, version 2 and four procedures", numbers[:3])
 	}
 }
 
@@ -76,7 +76,6 @@ func TestBuildNamesWhatTheEngineDoesNotKnow(t *testing.T) {
 		{"  heading: \"To-dos\"\n", "  heading: \"To-dos\"\n  layout: plain\n", "layout: |plain", "layout"},
 		{"empty: \"Nothing to do.\"\n", "empty: \"Nothing to do.\"\n      search: title\n", "search: |title", "search"},
 		{"empty: \"Nothing to do.\"\n", "empty: \"Nothing to do.\"\n      sort: title\n", "sort: |title", "sort"},
-		{"  main\n", "  main\n    paragraph \"Hello\"\n", "|paragraph \"Hello\"", "paragraph"},
 		{"  main\n", "  main\n    section \"More\"\n      button \"New\" open writeTodo(inside)\n", "|section \"More\"", "section"},
 		{"field title \"To-do\"", "field title \"To-do\" as textArea", "as |textArea", "textArea"},
 	} {
@@ -92,6 +91,31 @@ func TestBuildNamesWhatTheEngineDoesNotKnow(t *testing.T) {
 		}
 		if _, err := os.Stat(filepath.Join(folder, "made.program")); !os.IsNotExist(err) {
 			t.Errorf("%s: something was written", try.what)
+		}
+	}
+}
+
+// The same for a screen about one thing.
+func TestBuildNamesWhatTheEngineDoesNotKnowOfOneThing(t *testing.T) {
+	const contract = `{"version": 1, "procedures": {
+  "getNote": {"asks": "load", "input": [{"name": "id", "type": {"id": "Note"}}], "gives": {"id": {"id": "Note"}, "at": "time"}, "answers": [], "fails": "No."},
+  "ping": {"asks": "load", "input": [{"name": "id", "type": {"id": "Note"}}], "answers": [], "fails": "No."},
+  "listNotes": {"asks": "load", "input": [], "rows": {"of": "Note", "limit": 9, "fields": {"id": {"id": "Note"}}}, "answers": [], "fails": "No."},
+  "hideNote": {"asks": "act", "input": [{"name": "id", "type": {"id": "Note"}}], "answers": [], "edits": {"Note": ["hidden"]}, "fails": "No."}
+}}`
+	for _, try := range []struct{ load, main, mark, what string }{
+		{"load getNote(id)", "paragraph note.at", "paragraph |note.at", "a paragraph of a time"},
+		{"load getNote(id)", "items one of notes\n      button \"Hide\" act hideNote(note.id)", "hideNote(|note.id)", "a loaded value in a row, as note.id,"},
+		{"load ping(id)", "button \"Hide\" act hideNote(id)", "load |ping(id)", "a load that gives nothing"},
+	} {
+		text := "from notes take { getNote, ping, listNotes, hideNote }\n\nscreen page(id: Note.id)\n  at: \"/{id}\"\n  heading: \"Note\"\n\n  const note = " + try.load + "\n  const notes = load listNotes()\n\n  main\n    " + try.main + "\n"
+		folder := program(t, map[string]string{"todos.cos": "", "todos.json": "", "notes.cos": text, "notes.json": contract})
+		if _, problems, status := run(folder, "check"); status != 0 {
+			t.Fatalf("%s: the program is wrong: %s", try.what, problems)
+		}
+		_, problems, status := run(folder, "build", ".", "made.program")
+		if want := "notes.cos:" + placeOf(t, text, try.mark) + ": the engine doesn't know " + try.what + " yet\n"; status != 1 || problems != want {
+			t.Errorf("got %d and %q, want %q", status, problems, want)
 		}
 	}
 }

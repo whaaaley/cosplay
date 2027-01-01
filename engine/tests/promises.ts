@@ -19,6 +19,8 @@ const full: Screen = {
   says: { text: 'Somebody locked it.', again: null },
   things: [
     button('1/0', 'New to-do'),
+    { kind: 'text', text: 'Only <i>you</i> see these.' },
+    { kind: 'says', text: 'There is no such note.' },
     {
       kind: 'list', id: '1/1', says: { text: 'This may be old.', again: null }, columns: ['Done', 'To-do', ''], more: button('1/1/more', 'Show more'),
       rows: [
@@ -42,7 +44,7 @@ export const words = ({ heading, says, things, window }: Screen): unknown => {
   return {
     heading,
     says: said(says),
-    things: things.map((thing) => thing.kind === 'button' ? of(thing) : {
+    things: things.map((thing) => thing.kind === 'button' ? of(thing) : thing.kind === 'text' ? { text: thing.text } : thing.kind === 'says' ? { says: thing.text } : {
       columns: thing.columns,
       says: said(thing.says),
       rows: thing.rows.map((row) => ({

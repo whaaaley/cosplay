@@ -31,7 +31,7 @@ An error of `draw` itself can't, so it becomes an uncaught error of the page, at
 | Hook | Asked | Gives |
 | --- | --- | --- |
 | `draw(screen, tell)` | to show this screen, and to call `tell` when somebody does something | nothing |
-| `load(request)` | to get rows | the reply |
+| `load(request)` | to get rows, or one thing | the reply |
 | `act(request)` | to send what somebody pressed for | the reply |
 | `go.open(address)` and `go.watch(tell)` | to open an address, and to say which one is open | a function that ends the watching |
 
@@ -103,8 +103,10 @@ A button, and a row of a list:
 
 | What | Holds |
 | --- | --- |
-| screen | `heading`, what it `says`, `things`, and the `window` that is open, or `null` |
-| button | `label`, and `isBusy` while its request runs. It can't be pressed then |
+| screen | `heading`, what it `says`, `things`, and the `window` that is open, or `null`. A thing is a `button`, a `list`, a `text` or a `says` |
+| text | a `text`, as a paragraph |
+| says | a `text` that tells how something stands, in the place where that would be, such as "Loading". It is read out to somebody who can't see it |
+| button | `label`, and `isBusy` while it rests, such as while its request runs. It can't be pressed then |
 | list | `columns` with a heading each, which is empty above buttons, and `rows`. Without a row there are no columns either. `more` is a button, or `null` at the end |
 | row | one cell for each column. A cell is a `text`, a `switch`, a `button`, or `nothing` where this person may not do it |
 | window | `heading`, `isQuestion`, `fields`, `button`, `cancel`, and what it `says` |
@@ -117,21 +119,33 @@ A button, and a row of a list:
 | --- | --- |
 | A list is asked for the first time | "Loading" stands at the list |
 | No rows | The text behind `empty` |
-| `NotFound` or `SignedOut` for a list | A sentence in place of the rows |
-| `Worked`, `Done` or `AlreadyDone` for a press | A form or question closes, and the lists ask again |
+| One thing is asked for the first time | "Loading" stands where the first that needs it would be: a paragraph that shows it, or a button that hands it over. Nothing else that needs it is there. Where one button needs two things, each says how it stands |
+| `NotFound` or `SignedOut` for a list or one thing | A sentence in place of the rows or the thing |
+| `Worked`, `Done` or `AlreadyDone` for a press | A form or question closes, and all that was loaded is asked for again. The old stands there until the new came |
 | `SignedOut` for a press | "You are signed out." stands where it was pressed, and a switch goes back |
 | `Refused` | The reason stands where it was pressed, and a switch goes back |
-| `NotFound` for a press | "This isn’t there anymore.", and the lists ask again. For a row it stands above the list, and for a form or question inside of it |
-| `Failed`, or no reply to `load` | The text behind `fails`, in the same place, and a switch goes back |
-| No reply to `act`, so nobody knows | "We don’t know whether this worked.", with "Try again" |
-| A reply that doesn't fit the contract | The same as `Failed` for a list, and as not known for a press |
+| `NotFound` for a press | "This isn’t there anymore.", and all is asked for again. For a row it stands above the list, and for a form or question inside of it |
+| `Failed` for a press | The text behind `fails` stands where it was pressed, and a switch goes back |
+| `Failed`, or no reply, for a `load` | The text behind `fails` stands in place of the rows or the thing, also when older ones stood there. They are gone then, and so is what needs them |
+| No reply to `act`, so nobody knows | "We don’t know whether this worked.", with "Try again", and all is asked for again, to show what is stored |
+| A reply that doesn't fit the contract | The same as `Failed` for a `load`, and as not known for a press |
 
 ### Another login or address
 
-It takes away all that was loaded, typed and open, and a reply for the visit before isn't shown, also when somebody comes back to the same address. If it was a write, the lists ask again once it is done.
+It takes away all that was loaded, typed and open, and a reply for the visit before isn't shown, also when somebody comes back to the same address. If it was a write, all that the new screen loaded is asked for again once it is done.
 
 ### What was typed
 
 A field is measured as the back end does it: spaces at both ends go, and then its characters are counted. If it doesn't fit, a sentence stands at the field and nothing is sent.
+
+### A form that begins with stored values
+
+It takes them as they are when it opens, and a value that is missing begins empty. What is loaded later leaves an open form alone.
+
+The button that opens such a form rests while anything is being sent, and while its values are asked for again. So nobody saves an old value over the one they just stored.
+
+A row can still change after the form has opened: on another device, by another person, or by a write that arrives after its reply was given up. Saving then puts the old values back. Only a back end can notice that, and [none does yet](https://github.com/whaaaley/cosplay/issues/3).
+
+### Addresses
 
 An address that no screen has shows "There is no such page.", and one that `go` can't open "This page couldn’t be opened."

@@ -5,7 +5,7 @@ import { describe, it } from 'node:test'
 import { setImmediate } from 'node:timers/promises'
 import { start } from '../hooks/drive.ts'
 import type { Hooks, Screen } from '../hooks/interface.ts'
-import { backEnd, history, person } from './memory.ts'
+import { backEnd, history, notebook, person } from './memory.ts'
 
 const engine = new WebAssembly.Module(readFileSync('engine/build/engine.wasm'))
 const bytes = (name: string): ArrayBuffer => new Uint8Array(readFileSync(`engine/build/${name}.program`)).buffer
@@ -241,6 +241,8 @@ describe('the switch', () => {
     here.turn('Milk')
     await settle()
     assert.equal(here.row('Milk').says?.text, UNKNOWN)
+    // It was stored, and the list shows it.
+    assert.equal(here.switchIn('Milk').isOn, true)
     here.pressIn('Milk', 'Try again')
     await settle()
     assert.equal(here.switchIn('Milk').isOn, true)
@@ -457,7 +459,7 @@ describe('another login', () => {
     here.signIn('somebody')
     release()
     await settle()
-    assert.ok(here.drawn.slice(1).every((one) => one.things.every((thing) => thing.kind === 'button' || thing.rows.length === 0)))
+    assert.ok(here.drawn.slice(1).every((one) => one.things.every((thing) => thing.kind !== 'list' || thing.rows.length === 0)))
   })
 
   it('has the list asked again when a write of the last one is done', async () => {
@@ -647,14 +649,241 @@ describe('a value that can be missing', () => {
   }
 })
 
+describe('one thing that is loaded', () => {
+  const file = bytes('note')
+  const begin = ({ login = 'mia' as string | null, address = '/notes/id-Plans', hooks = {} as Partial<Hooks> } = {}) => {
+    const [server, places, mia] = [notebook(), history(address), person()]
+    server.signIn(login)
+    server.put('Plans', 'Songs')
+    const app = start(engine, file, { draw: mia.draw, load: server.reply, act: server.reply, go: places.go, ...hooks }, login)
+    return { ...mia, app, server, places, signIn: (who: string | null): void => { server.signIn(who); app.login(who) } }
+  }
+  const begun = async (given: Parameters<typeof begin>[0] = {}) => {
+    const here = begin(given)
+    await settle()
+    return here
+  }
+  const rename = (here: ReturnType<typeof begin>, title: string): void => {
+    here.press('Edit')
+    here.type('Title', title)
+    here.press('Save')
+  }
+  const reads = (title: string): string[] => ['Only you can read it.', title, '[Edit]', '[Hide]', '[Back]', 'Mia']
+
+  it('stands where the program says, beside what needs nothing of it', async () => {
+    const here = begin()
+    assert.deepEqual(here.reads(), ['Only you can read it.', '(Loading)', '[Back]', '(Loading)'])
+    await settle()
+    assert.deepEqual(here.reads(), reads('Plans'))
+    assert.deepEqual(here.server.of('getNote'), [{ procedure: 'getNote', login: 'mia', input: { id: 'id-Plans' } }])
+  })
+
+  it('needs nothing of what else is loaded', async () => {
+    const here = begin()
+    const release = here.server.hold('getNote')
+    here.signIn('ana')
+    here.signIn('mia')
+    await settle()
+    release()
+    await settle()
+    assert.deepEqual(here.reads(), reads('Plans'))
+    const other = here.server.hold('getNote')
+    here.places.go.open('/notes/id-Songs')
+    await settle()
+    assert.deepEqual(here.reads(), ['Only you can read it.', '(Loading)', '[Back]', 'Mia'])
+    other()
+    await settle()
+    assert.deepEqual(here.reads(), reads('Songs'))
+  })
+
+  const FAILS = 'Failed to get the note.'
+  const note = { id: 'a', title: 'Plans', remark: null }
+  for (const [what, trouble, says] of [
+    ['finds nothing', { reply: { answer: 'NotFound' } }, 'There is no such note.'],
+    ['needs a sign-in', { reply: { answer: 'SignedOut' } }, 'You are signed out.'],
+    ['failed', { failed: true }, FAILS],
+    ['never came', { lost: true }, FAILS],
+    ['has a title that is a number', { reply: { ...note, answer: 'Worked', title: 7 } }, FAILS],
+    ['lacks a field', { reply: { answer: 'Worked', id: 'a', title: 'Plans' } }, FAILS],
+    ['gives nothing', { reply: { answer: 'Done' } }, FAILS],
+  ] as const) {
+    it(`says so in its place when the reply ${what}`, async () => {
+      const here = begin()
+      here.server.trouble('getNote', trouble)
+      here.signIn('ana')
+      here.server.trouble('getNote', trouble)
+      here.signIn('mia')
+      await settle()
+      assert.deepEqual(here.reads(), ['Only you can read it.', `(${says})`, '[Back]', 'Mia'])
+    })
+  }
+
+  it('says how each of two stands that one button needs', async () => {
+    const here = await begun()
+    const [note, author] = [here.server.hold('getNote'), here.server.hold('getAuthor')]
+    here.server.trouble('getNote', { lost: true })
+    here.server.trouble('getAuthor', { lost: true })
+    here.places.go.open('/signing/id-Plans')
+    assert.deepEqual(here.reads(), ['(Loading)'])
+    author()
+    await settle()
+    assert.deepEqual(here.reads(), ['(Loading)', '(Failed to get the author.)'])
+    note()
+    await settle()
+    assert.deepEqual(here.reads(), [`(${FAILS})`, '(Failed to get the author.)'])
+    here.places.back()
+    here.places.go.open('/signing/id-Plans')
+    await settle()
+    here.press('Sign')
+    assert.deepEqual(here.server.of('signNote')[0].input, { id: 'id-Plans', name: 'Mia' })
+  })
+
+  it('is there for nobody who may not read it', async () => {
+    const here = await begun({ login: 'dan' })
+    assert.deepEqual(here.reads(), ['Only you can read it.', '(There is no such note.)', '[Back]', '(There is no such note.)'])
+  })
+
+  it('begins a form, and a value that is missing begins it empty', async () => {
+    const here = await begun()
+    here.press('Edit')
+    assert.deepEqual(here.window().fields.map(({ label, text, wrong }) => [label, text, wrong]), [['Title', 'Plans', null], ['Remark', '', null]])
+    here.type('Title', 'Plans for May')
+    here.type('Remark', 'Soon')
+    here.press('Save')
+    await settle()
+    assert.deepEqual(here.server.of('updateNote')[0].input, { id: 'id-Plans', newTitle: 'Plans for May', newRemark: 'Soon' })
+    assert.equal(here.screen().window, null)
+    assert.deepEqual(here.reads(), reads('Plans for May'))
+    here.press('Edit')
+    assert.deepEqual(here.window().fields.map(({ text }) => text), ['Plans for May', 'Soon'])
+  })
+
+  it('sends what a form began with when nothing was typed', async () => {
+    const here = await begun()
+    here.press('Edit')
+    here.press('Save')
+    await settle()
+    assert.deepEqual(here.server.of('updateNote')[0].input, { id: 'id-Plans', newTitle: 'Plans', newRemark: null })
+  })
+
+  it('leaves an open form as it was when it changes', async () => {
+    const here = await begun()
+    here.server.trouble('updateNote', { lost: true })
+    rename(here, 'May')
+    here.server.notes[0].remark = 'From somebody else'
+    here.type('Title', 'June')
+    await settle()
+    assert.equal(here.reads()[1], 'May')
+    assert.deepEqual(here.window().fields.map(({ text }) => text), ['June', ''])
+  })
+
+  it('goes along to a procedure and into an address', async () => {
+    const here = await begun()
+    here.press('Hide')
+    await settle()
+    assert.deepEqual(here.server.of('hideNote')[0].input, { id: 'id-Plans' })
+    assert.equal(here.places.visited.at(-1), '/hidden/id-Plans')
+  })
+
+  // Whoever saves an old value would undo what was just stored.
+  const rests = (here: ReturnType<typeof begin>): boolean[] => [here.button('Edit'), here.buttonIn('Songs', 'Rename'), here.button('Hide'), here.button('Back'), here.buttonIn('Songs', 'Drop')].map((one) => one.isBusy)
+
+  it('begins no form while something is sent, and none before the new values came', async () => {
+    const here = await begun()
+    assert.deepEqual(rests(here), [false, false, false, false, false])
+    const [sent, note, notes] = [here.server.hold('updateNote'), here.server.hold('getNote'), here.server.hold('listNotes')]
+    rename(here, 'May')
+    here.press('Cancel')
+    assert.deepEqual(rests(here), [true, true, false, false, false])
+    here.press('Edit')
+    assert.equal(here.screen().window, null)
+    sent()
+    await settle()
+    assert.deepEqual([here.reads(), rests(here)], [reads('Plans'), [true, true, false, false, false]])
+    here.press('Edit')
+    assert.equal(here.screen().window, null)
+    note()
+    await settle()
+    assert.deepEqual([here.reads(), rests(here)], [reads('May'), [false, true, false, false, false]])
+    notes()
+    await settle()
+    assert.deepEqual(rests(here), [false, false, false, false, false])
+    here.press('Edit')
+    assert.equal(here.window().fields[0].text, 'May')
+  })
+
+  it('begins no form while a write of the visit before is under way', async () => {
+    const here = await begun()
+    const sent = here.server.hold('updateNote')
+    rename(here, 'May')
+    here.places.go.open('/hidden/id-Plans')
+    here.places.back()
+    await settle()
+    assert.deepEqual(rests(here), [true, true, false, false, false])
+    sent()
+    await settle()
+    assert.deepEqual([here.reads(), rests(here)], [reads('May'), [false, false, false, false, false]])
+    assert.deepEqual(['getNote', 'listNotes'].map((one) => here.server.of(one).length), [3, 3])
+  })
+
+  it('shows what is stored when nobody knows whether a write was', async () => {
+    const here = await begun()
+    here.server.trouble('updateNote', { lost: true })
+    rename(here, 'May')
+    await settle()
+    assert.equal(here.window().says?.text, UNKNOWN)
+    assert.equal(here.button('Try again').isBusy, false)
+    assert.deepEqual([here.reads(), here.titles()], [reads('May'), ['May', 'Songs']])
+    here.press('Cancel')
+    here.press('Edit')
+    assert.equal(here.window().fields[0].text, 'May')
+  })
+
+  it('begins no form before it is seen what is stored', async () => {
+    const here = await begun()
+    const [note, notes] = [here.server.hold('getNote'), here.server.hold('listNotes')]
+    here.server.trouble('updateNote', { lost: true })
+    rename(here, 'May')
+    await settle()
+    here.press('Cancel')
+    assert.deepEqual(rests(here), [true, true, false, false, false])
+    note()
+    await settle()
+    assert.deepEqual(rests(here), [false, true, false, false, false])
+    notes()
+    await settle()
+    assert.deepEqual([here.titles(), rests(here)], [['May', 'Songs'], [false, false, false, false, false]])
+  })
+
+  it('is gone, with all that needs it, when it can’t be had again', async () => {
+    const here = await begun()
+    const release = here.server.hold('updateNote')
+    rename(here, 'May')
+    here.server.trouble('getNote', { failed: true })
+    release()
+    await settle()
+    assert.deepEqual(here.reads(), ['Only you can read it.', `(${FAILS})`, '[Back]', 'Mia'])
+  })
+
+  it('says inside of the form that it is gone, and in its own place too', async () => {
+    const here = await begun()
+    here.press('Edit')
+    here.server.notes.shift()
+    here.press('Save')
+    await settle()
+    assert.deepEqual(here.window().says, { text: GONE, again: null })
+    assert.equal(here.reads()[1], '(There is no such note.)')
+  })
+})
+
 describe('starting and stopping', () => {
   it('refuses a file that is none', () => {
     const go = history('/').go
     const hooks = { draw: () => undefined, load: async () => null, act: async () => null, go }
     const mark = 0x736f6389
-    const empty = [mark, 1, 0, 0, 0]
+    const empty = [mark, 2, 0, 0, 0]
     start(engine, new Uint32Array(empty).buffer, hooks, null)
-    for (const numbers of [[], [1, 1, 0, 0, 0], [mark, 2, 0, 0, 0], [mark, 1, 5], [...empty, 0]]) assert.throws(() => start(engine, new Uint32Array(numbers).buffer, hooks, null), RangeError)
+    for (const numbers of [[], [1, 2, 0, 0, 0], [mark, 1, 0, 0, 0], [mark, 2, 5], [...empty, 0]]) assert.throws(() => start(engine, new Uint32Array(numbers).buffer, hooks, null), RangeError)
     assert.throws(() => start(engine, todo.slice(0, -4), hooks, null), RangeError)
     assert.throws(() => start(engine, new ArrayBuffer(3), hooks, null), RangeError)
   })

@@ -203,6 +203,31 @@ items member of members
 - `press` can `go` somewhere or `open` something.
 - A `field` in a row is saved as soon as it changes.
 
+### One thing
+
+```cosplay
+screen note(id: Note.id)
+  at: "/notes/{id}"
+  heading: "Your note"
+
+  const note = load getNote(id)
+
+  on NotFound "There is no such note."
+
+  main
+    paragraph note.title
+    button "Edit" open editNote(note)
+
+form editNote(note: getNote.answer)
+  heading: "Edit note"
+  field newTitle "Title" = note.title
+  field newBody "Note" = note.body
+  button "Save note" act updateNote(note.id, newTitle, newBody)
+```
+
+- A `load` whose contract has `gives` and no `rows` gives one thing, and its fields stand behind a dot. One with neither only says `Done`, so a screen has nothing to show of it, and `cosplay build` refuses it.
+- What needs it isn't there until it came. In its place the screen says that it loads, or why it can't be had.
+
 ### A form and a question
 
 ```cosplay

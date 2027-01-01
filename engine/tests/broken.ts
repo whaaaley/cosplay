@@ -53,6 +53,7 @@ const faults = {
   draws: {
     'shows the screen before': [() => { let last: Screen | undefined; return stage((draw) => (screen, tell) => { draw(last ?? screen, tell); last = screen }) }, 'what is seen is what the newest screen says'],
     'leaves out what is wrong with a field': [() => stage((draw) => (screen, tell) => draw({ ...screen, window: screen.window && { ...screen.window, fields: screen.window.fields.map((one) => ({ ...one, wrong: null })) } }, tell)), 'what is seen is what the newest screen says'],
+    'shows a sentence as if it were a text': [() => stage((draw) => (screen, tell) => draw({ ...screen, things: screen.things.map((one) => one.kind === 'says' ? { kind: 'text', text: one.text } : one) }, tell)), 'what is seen is what the newest screen says'],
     'tells twice': [() => stage(undefined, (tell, event) => { tell(event); tell(event) }), 'it tells each thing once, with the id that stands at it'],
     'keeps the first way to tell': [() => { let first: ((event: Event) => void) | undefined; return stage((draw) => (screen, tell) => draw(screen, first ??= tell)) }, 'it tells with the newest way to tell'],
     'tells by itself': [() => stage((draw) => (screen, tell) => { draw(screen, tell); tell({ kind: 'press', id: '1/0' }) }), 'it tells nothing without somebody'],

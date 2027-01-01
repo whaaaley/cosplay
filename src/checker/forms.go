@@ -61,12 +61,22 @@ func (c *checker) asksFor(field *program.Field, ask *program.Ask, loads map[stri
 		c.wrong(field.Field.Place, "a field can't ask for %s", Shown(kind))
 	}
 	if field.Start != nil {
-		if got := c.value(field.Start, names); got.isKnown() && !(want{kind: kind}).takes(got) {
+		if got := c.start(field, names); got.isKnown() && !(want{kind: kind}).takes(got) {
 			c.wrong(field.Start.Name.Place, "%s needs %s, and this is %s", field.Field.Text, Shown(kind), got)
 		}
 	}
 	c.component(field.As, "field", present(kind).Kind, Shown(kind))
 	return kind
+}
+
+// start looks up what a field begins with. In a form a value that is missing begins it empty. In a row the field isn't there without it.
+func (c *checker) start(field *program.Field, names scope) want {
+	if field.Act != nil {
+		return c.value(field.Start, names)
+	}
+	c.look(field.Start, names)
+	field.Start.Type = present(field.Start.Type)
+	return want{kind: field.Start.Type, row: field.Start.Row, answer: field.Start.Answer}
 }
 
 // among looks at the rows one can choose from: each needs an id of the table that is wanted, and the field that is shown.

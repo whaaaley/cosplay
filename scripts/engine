@@ -16,4 +16,5 @@ if "$tools" print engine/build/engine.wasm | grep -nE '\((import|global|table|da
 fi
 go run . build docs/examples/todo engine/build/todo.program
 go run . build testdata/engine/forms engine/build/forms.program
+go run . build testdata/engine/note engine/build/note.program
 node --test --no-warnings --test-reporter=dot engine/tests/run.ts engine/tests/broken.ts

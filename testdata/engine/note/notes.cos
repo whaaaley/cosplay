@@ -1,0 +1,58 @@
+// One thing that is loaded: shown, handed to a procedure, to a form and to an address. A form in a row begins with what stands there.
+
+from notes take { getNote, getAuthor, listNotes, updateNote, renameNote, hideNote, signNote }
+
+screen note(id: Note.id)
+  at: "/notes/{id}"
+  heading: "Your note"
+
+  const note = load getNote(id)
+  const author = load getAuthor(id)
+  const notes = load listNotes()
+
+  on NotFound "There is no such note."
+
+  main
+    paragraph "Only you can read it."
+    paragraph note.title
+    button "Edit" open editNote(note)
+    button "Hide" act hideNote(note.id) then go hidden(note.id)
+    button "Back" go hidden(id)
+    paragraph author.name
+    items one of notes
+      column title "Title"
+      button "Rename" open changeTitle(one)
+      button "Drop" open dropNote(one)
+
+screen hidden(id: Note.id)
+  at: "/hidden/{id}"
+  heading: "Hidden"
+
+  main
+    button "Show" go note(id)
+
+// All of it needs two things at once.
+screen signing(id: Note.id)
+  at: "/signing/{id}"
+  heading: "Sign it"
+
+  const note = load getNote(id)
+  const author = load getAuthor(id)
+
+  main
+    button "Sign" act signNote(note.id, author.name)
+
+form editNote(note: getNote.answer)
+  heading: "Edit note"
+  field newTitle "Title" = note.title
+  field newRemark "Remark" = note.remark
+  button "Save" act updateNote(note.id, newTitle, newRemark)
+
+form changeTitle(note: listNotes.row)
+  heading: "Rename note"
+  field newTitle "Title" = note.title
+  button "Save" act renameNote(note.id, newTitle)
+
+confirm dropNote(note: listNotes.row)
+  heading: "Hide this note?"
+  button "Hide it" act hideNote(note.id) then go hidden(note.id)

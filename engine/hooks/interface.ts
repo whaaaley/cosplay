@@ -5,6 +5,8 @@
 export type Button = Readonly<{ kind: 'button'; id: string; label: string; isBusy: boolean }>
 export type Switch = Readonly<{ kind: 'switch'; id: string; label: string; isOn: boolean; isBusy: boolean }>
 export type Text = Readonly<{ kind: 'text'; text: string }>
+// A sentence that tells how something stands, where that would be: that it loads, or why it can't be had.
+export type Says = Readonly<{ kind: 'says'; text: string }>
 // What stands in a cell where this person may not do what the others can.
 export type Nothing = Readonly<{ kind: 'nothing' }>
 export type Cell = Button | Switch | Text | Nothing
@@ -17,7 +19,7 @@ export type List = Readonly<{ kind: 'list'; id: string; says: Said | null; colum
 export type Field = Readonly<{ id: string; label: string; text: string; wrong: string | null }>
 export type Window = Readonly<{ id: string; heading: string; isQuestion: boolean; fields: readonly Field[]; button: Button; cancel: Button; says: Said | null }>
 
-export type Screen = Readonly<{ heading: string; says: Said | null; things: readonly (Button | List)[]; window: Window | null }>
+export type Screen = Readonly<{ heading: string; says: Said | null; things: readonly (Button | List | Text | Says)[]; window: Window | null }>
 
 // What somebody did. An id that isn't on the newest screen does nothing.
 export type Event =
